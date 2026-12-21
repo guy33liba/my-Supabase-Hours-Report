@@ -158,5 +158,5 @@ body:not(.is-authenticated) .auth-card {
   margin: 0 auto;
 }
 
-/* Keep hidden state authoritative without !important. */
+/* Keep the hidden state authoritative. */
 .hidden { display: none; }
