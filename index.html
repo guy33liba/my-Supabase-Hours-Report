@@ -54,6 +54,12 @@
       <section id="app-view" class="hidden">
         <section class="view active" id="view-dashboard">
           <div class="welcome-row"><div><h2>שלום, <span id="welcome-name">ברוך הבא</span></h2><p>זה הסיכום שלך להיום.</p></div><div class="date-chip" id="date-chip"></div></div>
+          <article class="panel clock-panel">
+              <div class="panel-heading"><div><h3>שעון נוכחות</h3><p>ניהול יום העבודה שלך</p></div><span class="live-pill"><i></i> נוכחות</span></div>
+              <div class="clock-display" id="clock-display">--:--:--</div><p class="clock-date" id="clock-date"></p>
+              <div class="clock-actions"><button class="primary-button" id="clock-in-button">התחלת יום</button><button class="secondary-button hidden" id="clock-out-button">סיום יום</button><button class="secondary-button hidden" id="break-start-button">יציאה להפסקה</button><button class="secondary-button hidden" id="break-end-button">חזרה מהפסקה</button></div>
+              <p class="form-message" id="attendance-message" role="status"></p>
+            </article>
           <div class="stats-grid">
             <article class="stat-card"><div class="stat-icon blue">◷</div><span>שעות היום</span><strong id="today-hours">—</strong><small id="today-state">עדיין לא דווח</small></article>
             <article class="stat-card"><div class="stat-icon violet">▦</div><span>השבוע</span><strong id="week-hours">—</strong><small>סך שעות השבוע</small></article>
@@ -64,12 +70,6 @@
             <div class="weekly-chart" id="weekly-chart" role="img" aria-label="גרף שעות עבודה לפי ימים"></div>
           </article>
           <div class="dashboard-grid">
-            <article class="panel clock-panel">
-              <div class="panel-heading"><div><h3>שעון נוכחות</h3><p>ניהול יום העבודה שלך</p></div><span class="live-pill"><i></i> נוכחות</span></div>
-              <div class="clock-display" id="clock-display">--:--:--</div><p class="clock-date" id="clock-date"></p>
-              <div class="clock-actions"><button class="primary-button" id="clock-in-button">התחלת יום</button><button class="secondary-button hidden" id="clock-out-button">סיום יום</button><button class="secondary-button hidden" id="break-start-button">יציאה להפסקה</button><button class="secondary-button hidden" id="break-end-button">חזרה מהפסקה</button></div>
-              <p class="form-message" id="attendance-message" role="status"></p>
-            </article>
             <article class="panel summary-panel"><div class="panel-heading"><div><h3>הדיווח האחרון</h3><p>עדכון נוכחות אחרון</p></div></div><div id="latest-entry" class="empty-state">אין עדיין דיווחים להצגה.</div></article>
           </div>
           <article class="panel recent-panel"><div class="panel-heading"><div><h3>דיווחים אחרונים</h3><p>היסטוריית שעות העבודה שלך</p></div><button class="text-button" data-go="attendance">לכל הדיווחים ←</button></div><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כניסה</th><th>יציאה</th><th>הפסקות</th><th>סה״כ</th><th>הערות</th></tr></thead><tbody id="recent-rows"><tr><td colspan="6" class="empty-state">טוען נתונים...</td></tr></tbody></table></div></article>
