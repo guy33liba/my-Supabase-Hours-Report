@@ -198,8 +198,10 @@ async function loadLeaveData() {
   if (balanceError) return notify(balanceError.message);
   state.leaveRequests = requests || [];
   state.leaveBalance = balance || { vacation_days: 0, sick_days: 0 };
-  $("#vacation-balance").textContent = Number(state.leaveBalance.vacation_days).toLocaleString("he-IL");
-  $("#sick-balance").textContent = Number(state.leaveBalance.sick_days).toLocaleString("he-IL");
+  const approvedVacation = state.leaveRequests.filter((request) => request.employee_id === state.user.id && request.leave_type === "vacation" && request.status === "approved").reduce((sum, request) => sum + Number(request.requested_days), 0);
+  const approvedSick = state.leaveRequests.filter((request) => request.employee_id === state.user.id && request.leave_type === "sick" && request.status === "approved").reduce((sum, request) => sum + Number(request.requested_days), 0);
+  $("#vacation-balance").textContent = Math.max(0, Number(state.leaveBalance.vacation_days) - approvedVacation).toLocaleString("he-IL");
+  $("#sick-balance").textContent = Math.max(0, Number(state.leaveBalance.sick_days) - approvedSick).toLocaleString("he-IL");
   $("#leave-balance-editor").classList.toggle("hidden", !isManager);
   $("#view-leave .manager-only").forEach((item) => item.classList.toggle("hidden", !isManager));
   $("#leave-list-title").textContent = isManager ? "כל בקשות העובדים" : "הבקשות שלי";
