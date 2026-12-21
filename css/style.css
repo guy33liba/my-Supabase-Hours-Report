@@ -272,7 +272,14 @@ input:focus, .employee-form input:focus {
 .weekly-day:hover { background: #fbf6eb; transform: translateY(-2px); }
 .weekly-day > strong { display: grid; place-items: center; min-width: 42px; padding: 2px 7px; border-radius: 7px; color: #85652f; background: #faf5e9; font-size: 11px; font-weight: 800; font-variant-numeric: tabular-nums; }
 .weekly-bar-track { position: relative; display: flex; align-items: flex-end; justify-content: center; width: min(100%, 56px); height: 132px; overflow: hidden; border: 1px solid #eee5d3; border-radius: 11px 11px 7px 7px; background: repeating-linear-gradient(to top, transparent 0, transparent 31px, rgba(166, 142, 99, .11) 32px), linear-gradient(180deg, #faf7ef, #f3eddf); box-shadow: inset 0 2px 5px rgba(91, 68, 29, .035); }
-.weekly-bar { position: relative; display: block; width: 100%; min-height: 0; border-radius: 9px 9px 5px 5px; background: linear-gradient(180deg, #ead49b 0%, #c49b4e 48%, #98702c 100%); box-shadow: 0 3px 9px rgba(137, 101, 34, .2), inset 0 1px rgba(255,255,255,.55); transition: height .35s cubic-bezier(.2,.75,.25,1), filter .2s ease; }
+.weekly-bar { position: relative; display: block; width: 100%; min-height: 0; border-radius: 9px 9px 5px 5px; background: linear-gradient(180deg, #f0d58a 0%, #d7a94e 48%, #a8792d 100%); box-shadow: 0 3px 9px rgba(137, 101, 34, .2), inset 0 1px rgba(255,255,255,.55); transition: height .35s cubic-bezier(.2,.75,.25,1), filter .2s ease; }
+.weekly-day:nth-child(1) .weekly-bar { background: linear-gradient(180deg, #9dd8cf, #3d9d91); box-shadow: 0 3px 10px rgba(61,157,145,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(2) .weekly-bar { background: linear-gradient(180deg, #b8c9f5, #6888ca); box-shadow: 0 3px 10px rgba(104,136,202,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(3) .weekly-bar { background: linear-gradient(180deg, #d5baf0, #9870c4); box-shadow: 0 3px 10px rgba(152,112,196,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(4) .weekly-bar { background: linear-gradient(180deg, #f2c5a7, #d58b5c); box-shadow: 0 3px 10px rgba(213,139,92,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(5) .weekly-bar { background: linear-gradient(180deg, #a9d6a9, #5c9d67); box-shadow: 0 3px 10px rgba(92,157,103,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(6) .weekly-bar { background: linear-gradient(180deg, #f0b7c8, #c66e8c); box-shadow: 0 3px 10px rgba(198,110,140,.22), inset 0 1px rgba(255,255,255,.55); }
+.weekly-day:nth-child(7) .weekly-bar { background: linear-gradient(180deg, #f0d58a, #a8792d); box-shadow: 0 3px 10px rgba(137,101,34,.22), inset 0 1px rgba(255,255,255,.55); }
 .weekly-day:hover .weekly-bar { filter: saturate(1.15) brightness(1.04); }
 .weekly-day-label { color: #65583f; font-size: 12px; font-weight: 800; }
 .employee-toolbar input { width: min(100%, 280px); min-height: 42px; padding: 9px 13px; border: 1px solid #e5dccb; border-radius: 11px; background: #fffefa; }
