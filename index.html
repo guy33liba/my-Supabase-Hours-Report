@@ -44,9 +44,19 @@
           <p>התחבר כדי לצפות ולדווח על שעות העבודה שלך.</p>
           <form id="sign-in-form">
             <label for="email">כתובת אימייל</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com">
-            <label for="password">סיסמה</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
-            <button class="primary-button full-width" type="submit">התחברות</button>
+            <div id="password-login-fields">
+              <label for="password">סיסמה</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+              <button class="primary-button full-width" type="submit">התחברות</button>
+            </div>
+            <button class="secondary-button full-width" id="email-otp-toggle" type="button">כניסה עם קוד חד־פעמי למייל</button>
             <button class="secondary-button full-width passkey-login-button" id="passkey-sign-in-button" type="button">כניסה עם טביעת אצבע / זיהוי פנים</button>
+          </form>
+          <form id="email-otp-form" class="email-otp-form hidden">
+            <label for="email-otp-code">קוד בן 6 ספרות שנשלח למייל</label>
+            <input id="email-otp-code" name="token" type="text" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" maxlength="6" required placeholder="123456">
+            <button class="primary-button full-width" type="submit">אימות וכניסה</button>
+            <button class="text-button full-width" id="email-otp-resend" type="button">שליחת קוד נוסף</button>
+            <button class="text-button full-width" id="email-otp-back" type="button">חזרה לכניסה רגילה</button>
           </form>
           <p class="form-message" id="auth-message" role="status"></p>
         </div>
