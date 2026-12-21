@@ -473,3 +473,40 @@ input::placeholder, .employee-form input::placeholder { color: #766b5a; opacity:
   .stat-card, .panel { border-color: #d1bf9b; }
   .nav-link { color: #f5ead8; }
 }
+
+
+/* Clear action hierarchy and stronger readable labels. */
+#sign-out-button {
+  min-width: 104px;
+  min-height: 46px;
+  padding: 11px 22px;
+  border: 1px solid #b78d48;
+  border-radius: 12px;
+  color: #fff8e9;
+  background: linear-gradient(135deg, #6e5127, #49351d);
+  box-shadow: 0 5px 14px rgba(55, 39, 17, .2), inset 0 1px rgba(255,255,255,.16);
+  font-size: 16px;
+  font-weight: 800;
+  letter-spacing: .1px;
+  transition: transform .18s ease, box-shadow .18s ease, background .18s ease;
+}
+#sign-out-button:hover {
+  color: #fff;
+  background: linear-gradient(135deg, #8a672f, #5c411f);
+  box-shadow: 0 8px 19px rgba(55, 39, 17, .27);
+  transform: translateY(-2px);
+}
+#sign-out-button:active { transform: translateY(0); }
+.top-actions { gap: 13px; }
+.top-actions .icon-button { width: 46px; height: 46px; }
+.eyebrow { color: #594522; font-weight: 800; }
+.welcome-row p, .section-toolbar p, .panel-heading p { color: #514735; font-weight: 600; }
+.stat-card > span, .panel-heading h3, .section-toolbar h2 { font-weight: 800; }
+.stat-card small { color: #514735; font-weight: 600; }
+th { color: #3f2d12; font-weight: 900; }
+td { color: #302719; font-weight: 600; }
+.nav-link { font-weight: 700; }
+.sidebar-bottom { color: #e2d3b8; font-size: 12px; font-weight: 600; }
+@media (max-width: 720px) {
+  #sign-out-button { min-width: 92px; min-height: 44px; padding: 10px 16px; font-size: 15px; }
+}
