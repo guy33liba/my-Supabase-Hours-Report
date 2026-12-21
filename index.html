@@ -46,6 +46,7 @@
             <label for="email">כתובת אימייל</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com">
             <label for="password">סיסמה</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
             <button class="primary-button full-width" type="submit">התחברות</button>
+            <button class="secondary-button full-width passkey-login-button" id="passkey-sign-in-button" type="button">כניסה עם טביעת אצבע / זיהוי פנים</button>
           </form>
           <p class="form-message" id="auth-message" role="status"></p>
         </div>
@@ -54,6 +55,11 @@
       <section id="app-view" class="hidden">
         <section class="view active" id="view-dashboard">
           <div class="welcome-row"><div><h2>שלום, <span id="welcome-name">ברוך הבא</span></h2><p>זה הסיכום שלך להיום.</p></div><div class="date-chip" id="date-chip"></div></div>
+          <article class="panel passkey-panel">
+            <div class="passkey-copy"><h3>כניסה ביומטרית</h3><p>רישום מפתח גישה במכשיר שלך. האימות מתבצע במכשיר באמצעות טביעת אצבע, זיהוי פנים או קוד נעילה.</p></div>
+            <button class="secondary-button" id="passkey-register-button" type="button">הגדרת אימות ביומטרי</button>
+            <p class="form-message" id="passkey-message" role="status"></p>
+          </article>
           <article class="panel clock-panel">
               <div class="panel-heading"><div><h3>שעון נוכחות</h3><p>ניהול יום העבודה שלך</p></div><span class="live-pill"><i></i> נוכחות</span></div>
               <div class="clock-display" id="clock-display">--:--:--</div><p class="clock-date" id="clock-date"></p>
