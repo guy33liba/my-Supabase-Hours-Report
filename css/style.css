@@ -133,6 +133,7 @@ input:focus { border-color: #8798f0; box-shadow: 0 0 0 3px #6178e917; }
 @media (max-width: 380px) { .nav-link { padding-inline: 8px; } .stats-grid { grid-template-columns: 1fr; } .stat-card { min-height: 95px; } .stat-icon { top: 13px; } }
 
 /* Authentication layout: keep the sign-in screen independent from the app shell. */
+.auth-wrap.hidden { display: none; }
 body:not(.is-authenticated) .sidebar,
 body:not(.is-authenticated) .topbar {
   display: none;
