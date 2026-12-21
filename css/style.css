@@ -296,3 +296,110 @@ input:focus, .employee-form input:focus {
   .weekly-bar-track { width: min(100%, 34px); height: 112px; }
   .employee-toolbar input { width: 100%; }
 }
+
+
+/* Premium atmosphere: layered color, subtle geometry and illustrated accents. */
+:root {
+  --canvas: #f2eee5;
+  --canvas-highlight: #fffaf0;
+  --accent-teal: #4d9d91;
+  --accent-blue: #6f8fc9;
+  --accent-plum: #9876b7;
+  --accent-coral: #d58b6a;
+}
+html { background: var(--canvas); }
+body {
+  position: relative;
+  isolation: isolate;
+  background:
+    radial-gradient(ellipse at 8% 8%, rgba(216, 190, 132, .25), transparent 31%),
+    radial-gradient(ellipse at 82% 18%, rgba(111, 143, 201, .12), transparent 27%),
+    radial-gradient(ellipse at 18% 78%, rgba(77, 157, 145, .10), transparent 30%),
+    radial-gradient(ellipse at 92% 88%, rgba(152, 118, 183, .10), transparent 28%),
+    linear-gradient(135deg, #f8f5ed 0%, #f1ede4 52%, #f7f2e8 100%);
+}
+body::before {
+  content: "";
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  opacity: .34;
+  background-image: radial-gradient(rgba(126, 103, 63, .16) .7px, transparent .7px);
+  background-size: 22px 22px;
+  mask-image: linear-gradient(115deg, transparent 5%, #000 45%, transparent 95%);
+}
+.app-shell { position: relative; z-index: 1; }
+.main-content { isolation: isolate; }
+.main-content::before,
+.main-content::after {
+  content: "";
+  position: fixed;
+  z-index: -1;
+  pointer-events: none;
+  border-radius: 50%;
+  filter: blur(1px);
+}
+.main-content::before {
+  width: 330px;
+  height: 330px;
+  top: 12%;
+  left: 2%;
+  border: 1px solid rgba(194, 155, 80, .16);
+  background: radial-gradient(circle at 35% 35%, rgba(231, 207, 153, .20), rgba(231, 207, 153, 0) 68%);
+  box-shadow: 0 0 0 26px rgba(194, 155, 80, .025), 0 0 0 54px rgba(194, 155, 80, .018);
+}
+.main-content::after {
+  width: 250px;
+  height: 250px;
+  right: 4%;
+  bottom: 5%;
+  border: 1px solid rgba(77, 157, 145, .14);
+  background: radial-gradient(circle at 60% 40%, rgba(119, 183, 170, .16), rgba(119, 183, 170, 0) 70%);
+  box-shadow: 0 0 0 22px rgba(77, 157, 145, .025), 0 0 0 46px rgba(77, 157, 145, .018);
+}
+.sidebar { position: fixed; overflow: hidden; }
+.sidebar::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  opacity: .8;
+  background:
+    radial-gradient(circle at 100% 8%, rgba(221, 185, 112, .17), transparent 28%),
+    radial-gradient(circle at 0% 72%, rgba(90, 145, 132, .10), transparent 34%);
+}
+.sidebar > * { position: relative; }
+.stat-card, .panel {
+  background: linear-gradient(145deg, rgba(255, 255, 252, .96), rgba(255, 251, 242, .94));
+  border-color: rgba(211, 194, 159, .78);
+  box-shadow: 0 14px 34px rgba(70, 57, 34, .065), inset 0 1px rgba(255,255,255,.95);
+  backdrop-filter: blur(8px);
+}
+.stat-card:nth-child(1) { border-bottom: 3px solid rgba(77, 157, 145, .62); }
+.stat-card:nth-child(2) { border-bottom: 3px solid rgba(111, 143, 201, .62); }
+.stat-card:nth-child(3) { border-bottom: 3px solid rgba(152, 118, 183, .62); }
+.stat-icon.blue { background: linear-gradient(145deg, #e3f2ee, #c9e4dc); color: #397f75; }
+.stat-icon.violet { background: linear-gradient(145deg, #e9edfa, #d6def4); color: #617db5; }
+.stat-icon.green { background: linear-gradient(145deg, #f0e8f7, #e2d5ef); color: #8967a9; }
+.panel-heading { border-bottom-color: rgba(204, 187, 151, .38); }
+.primary-button {
+  background: linear-gradient(120deg, #caa85e, #a77b35 58%, #8f692e);
+  border-color: #b18b47;
+  box-shadow: 0 7px 18px rgba(151, 111, 45, .22), inset 0 1px rgba(255,255,255,.28);
+}
+.primary-button:hover {
+  box-shadow: 0 10px 23px rgba(151, 111, 45, .28), inset 0 1px rgba(255,255,255,.32);
+}
+.table-wrap { background: rgba(255, 255, 255, .55); }
+th { background: linear-gradient(110deg, #f1eadb, #f7f2e7 52%, #eaf1ed); }
+.date-chip { color: #70572d; }
+@media (max-width: 720px) {
+  body::before { background-size: 28px 28px; opacity: .2; }
+  .main-content::before { width: 180px; height: 180px; top: 18%; left: -75px; }
+  .main-content::after { width: 150px; height: 150px; right: -65px; bottom: 8%; }
+  .sidebar::before { opacity: .45; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .weekly-day, .weekly-bar { transition: none; }
+}
