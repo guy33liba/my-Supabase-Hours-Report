@@ -102,7 +102,7 @@ input:focus { border-color: #8798f0; box-shadow: 0 0 0 3px #6178e917; }
 .full-width { width: 100%; }
 .toast { position: fixed; bottom: 22px; left: 22px; max-width: calc(100vw - 44px); padding: 11px 16px; border-radius: 9px; background: #222c43; color: white; font-size: 12px; box-shadow: var(--shadow); opacity: 0; transform: translateY(8px); pointer-events: none; transition: .2s ease; z-index: 20; }
 .toast.show { opacity: 1; transform: translateY(0); }
-@media (min-width: 1500px) { .main-content { margin-inline: auto 248px; padding-inline: 52px; } }
+@media (min-width: 1500px) { .main-content { margin-right: 248px; margin-left: 0; padding-inline: 52px; } }
 @media (max-width: 1050px) { .main-content { padding: 25px 24px; } .dashboard-grid { grid-template-columns: 1fr; } }
 @media (max-width: 720px) {
   .sidebar { position: sticky; inset: 0 0 auto; width: 100%; height: auto; padding: 12px 14px 8px; border-left: 0; border-bottom: 1px solid var(--border); }
