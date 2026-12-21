@@ -31,12 +31,14 @@ const setBusy = (button, busy, label) => {
 };
 
 function showAuth(message = "") {
+  document.body.classList.remove("is-authenticated");
   $("#auth-view").classList.remove("hidden");
   $("#app-view").classList.add("hidden");
   $("#sign-out-button").classList.add("hidden");
   setMessage("#auth-message", message);
 }
 function showApp() {
+  document.body.classList.add("is-authenticated");
   $("#auth-view").classList.add("hidden");
   $("#app-view").classList.remove("hidden");
   $("#sign-out-button").classList.remove("hidden");
