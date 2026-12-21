@@ -281,6 +281,44 @@ async function signIn(event) {
   catch (error) { setMessage("#auth-message", error.message); }
   finally { setBusy(button, false, originalLabel); }
 }
+async function registerPasskey() {
+  const button = $("#passkey-register-button");
+  if (!window.isSecureContext || !("PublicKeyCredential" in window)) {
+    setMessage("#passkey-message", "המכשיר או הדפדפן אינם תומכים באימות ביומטרי מאובטח.");
+    return;
+  }
+  const originalLabel = button.textContent;
+  setBusy(button, true, "מגדיר...");
+  setMessage("#passkey-message");
+  try {
+    const { error } = await supabase.auth.registerPasskey();
+    if (error) throw error;
+    setMessage("#passkey-message", "האימות הביומטרי הוגדר בהצלחה במכשיר הזה.");
+    notify("מפתח הגישה נשמר בהצלחה.");
+  } catch (error) {
+    setMessage("#passkey-message", error.message || "לא ניתן להגדיר אימות ביומטרי.");
+  } finally {
+    setBusy(button, false, originalLabel);
+  }
+}
+async function signInWithPasskey() {
+  const button = $("#passkey-sign-in-button");
+  if (!window.isSecureContext || !("PublicKeyCredential" in window)) {
+    setMessage("#auth-message", "הדפדפן או המכשיר אינם תומכים ב-Passkeys.");
+    return;
+  }
+  const originalLabel = button.textContent;
+  setBusy(button, true, "ממתין לאימות...");
+  setMessage("#auth-message");
+  try {
+    const { error } = await supabase.auth.signInWithPasskey();
+    if (error) throw error;
+  } catch (error) {
+    setMessage("#auth-message", error.message || "הכניסה הביומטרית נכשלה.");
+  } finally {
+    setBusy(button, false, originalLabel);
+  }
+}
 async function initializeSession(session) {
   if (!session?.user) {
     state.user = null; state.profile = null;
@@ -310,6 +348,8 @@ function exportCsv() {
 }
 
 $("#sign-in-form").addEventListener("submit", signIn);
+$("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
+$("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
 $("#sign-out-button").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) notify(`שגיאה ביציאה: ${error.message}`); });
 $("#clock-in-button").addEventListener("click", () => runAction("in"));
