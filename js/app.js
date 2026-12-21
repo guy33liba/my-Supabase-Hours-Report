@@ -93,12 +93,12 @@ function renderRows(target, rows) {
 }
 function renderWeeklyChart(records) {
   const now = new Date();
-  const monday = new Date(now);
-  monday.setHours(0, 0, 0, 0);
-  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const sunday = new Date(now);
+  sunday.setHours(0, 0, 0, 0);
+  sunday.setDate(sunday.getDate() - sunday.getDay());
   const days = Array.from({ length: 7 }, (_, index) => {
-    const date = new Date(monday);
-    date.setDate(monday.getDate() + index);
+    const date = new Date(sunday);
+    date.setDate(sunday.getDate() + index);
     const key = localDateKey(date);
     const hours = records
       .filter((row) => row.clock_in.slice(0, 10) === key)
@@ -122,7 +122,7 @@ function renderWeeklyChart(records) {
 function renderDashboard() {
   const records = state.attendance;
   const todayRows = records.filter((row) => row.clock_in.slice(0, 10) === today());
-  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7)); weekStart.setHours(0, 0, 0, 0);
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - weekStart.getDay()); weekStart.setHours(0, 0, 0, 0);
   const monthKey = monthValue();
   const sum = (rows) => rows.reduce((total, row) => total + netHours(row), 0);
   $("#today-hours").textContent = durationText(sum(todayRows));
