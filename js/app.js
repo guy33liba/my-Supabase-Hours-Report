@@ -135,6 +135,29 @@ function renderAttendance() {
   const month = $("#attendance-month").value || monthValue();
   renderRows("#attendance-rows", state.attendance.filter((row) => row.clock_in.startsWith(month)));
 }
+async function createEmployee(event) {
+  event.preventDefault();
+  if (state.profile?.role !== "manager") return notify("אין הרשאה להוסיף עובדים.");
+  const form = event.currentTarget;
+  const button = form.querySelector('button[type="submit"]');
+  const originalLabel = button.textContent;
+  const values = Object.fromEntries(new FormData(form).entries());
+  setBusy(button, true, "יוצר עובד...");
+  setMessage("#employee-form-message");
+  try {
+    const { data, error } = await supabase.functions.invoke("create-employee", { body: values });
+    if (error) throw error;
+    if (data?.error) throw new Error(data.error);
+    form.reset();
+    setMessage("#employee-form-message", data?.message || "העובד נוצר בהצלחה.");
+    await loadEmployees();
+    notify("העובד נוסף למערכת.");
+  } catch (error) {
+    setMessage("#employee-form-message", error.message || "לא ניתן ליצור עובד.");
+  } finally {
+    setBusy(button, false, originalLabel);
+  }
+}
 async function loadEmployees() {
   if (state.profile?.role !== "manager") return;
   const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at").order("full_name");
@@ -246,6 +269,7 @@ function exportCsv() {
 }
 
 $("#sign-in-form").addEventListener("submit", signIn);
+$("#create-employee-form").addEventListener("submit", createEmployee);
 $("#sign-out-button").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) notify(`שגיאה ביציאה: ${error.message}`); });
 $("#clock-in-button").addEventListener("click", () => runAction("in"));
 $("#clock-out-button").addEventListener("click", () => runAction("out"));
