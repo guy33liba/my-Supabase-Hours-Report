@@ -1,0 +1,259 @@
+import { supabase } from "./supabase.js";
+
+const state = { user: null, profile: null, attendance: [], activeShift: null, employees: [], currentView: "dashboard" };
+const $ = (selector) => document.querySelector(selector);
+const $$ = (selector) => [...document.querySelectorAll(selector)];
+const dateOptions = { day: "numeric", month: "long", year: "numeric" };
+const today = () => new Date().toISOString().slice(0, 10);
+const monthValue = () => new Date().toISOString().slice(0, 7);
+const formatDate = (value) => value ? new Date(value + "T12:00:00").toLocaleDateString("he-IL", dateOptions) : "—";
+const formatTime = (value) => value ? new Date(value).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "—";
+const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
+const hoursBetween = (start, end) => Math.max(0, (new Date(end || Date.now()) - new Date(start)) / 3600000);
+const durationText = (hours) => `${Math.floor(hours)}:${String(Math.round((hours % 1) * 60)).padStart(2, "0")}`;
+const breakDuration = (breaks = []) => breaks.reduce((sum, item) => sum + (item.end ? hoursBetween(item.start, item.end) : 0), 0);
+const netHours = (row) => Math.max(0, hoursBetween(row.clock_in, row.clock_out) - breakDuration(row.breaks));
+const notify = (message) => {
+  const toast = $("#toast");
+  toast.textContent = message;
+  toast.classList.add("show");
+  window.setTimeout(() => toast.classList.remove("show"), 3000);
+};
+const setMessage = (selector, message = "") => { $(selector).textContent = message; };
+const setConnection = (online, message) => {
+  $("#connection-status").textContent = message;
+  $(".connection-dot").classList.toggle("online", online);
+};
+const setBusy = (button, busy, label) => {
+  button.disabled = busy;
+  if (label) button.textContent = label;
+};
+
+function showAuth(message = "") {
+  $("#auth-view").classList.remove("hidden");
+  $("#app-view").classList.add("hidden");
+  $("#sign-out-button").classList.add("hidden");
+  setMessage("#auth-message", message);
+}
+function showApp() {
+  $("#auth-view").classList.add("hidden");
+  $("#app-view").classList.remove("hidden");
+  $("#sign-out-button").classList.remove("hidden");
+}
+function updateProfile() {
+  const name = state.profile?.full_name || state.user?.email?.split("@")[0] || "משתמש";
+  const manager = state.profile?.role === "manager";
+  $("#user-name").textContent = name;
+  $("#welcome-name").textContent = name;
+  $("#user-avatar").textContent = name.trim().charAt(0) || "ע";
+  $("#user-role").textContent = manager ? "מנהל" : "עובד";
+  $$(".manager-only").forEach((item) => item.classList.toggle("hidden", !manager));
+}
+
+function switchView(view) {
+  state.currentView = view;
+  $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
+  $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+  const titles = { dashboard: "סקירה כללית", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות" };
+  $("#page-title").textContent = titles[view] || titles.dashboard;
+  if (view === "attendance") renderAttendance();
+  if (view === "employees") loadEmployees();
+  if (view === "reports") loadReports();
+}
+function renderClock() {
+  const now = new Date();
+  $("#clock-display").textContent = now.toLocaleTimeString("he-IL");
+  $("#clock-date").textContent = now.toLocaleDateString("he-IL", { weekday: "long", ...dateOptions });
+  $("#today-label").textContent = now.toLocaleDateString("he-IL", { weekday: "long", day: "numeric", month: "long" });
+  $("#date-chip").textContent = now.toLocaleDateString("he-IL", { day: "numeric", month: "long", year: "numeric" });
+}
+function renderShiftControls() {
+  const active = state.activeShift;
+  $("#clock-in-button").classList.toggle("hidden", Boolean(active));
+  $("#clock-out-button").classList.toggle("hidden", !active || Boolean(active.on_break));
+  $("#break-start-button").classList.toggle("hidden", !active || Boolean(active.on_break));
+  $("#break-end-button").classList.toggle("hidden", !active || !active.on_break);
+  $("#today-state").textContent = !active ? "אין משמרת פעילה" : active.on_break ? "בהפסקה" : "משמרת פעילה";
+}
+function renderRows(target, rows) {
+  const body = $(target);
+  if (!rows.length) {
+    body.innerHTML = '<tr><td colspan="6" class="empty-state">לא נמצאו דיווחים בתקופה זו.</td></tr>';
+    return;
+  }
+  body.innerHTML = rows.map((row) => `<tr>
+    <td>${formatDate(row.clock_in.slice(0, 10))}</td>
+    <td>${formatTime(row.clock_in)}</td><td>${formatTime(row.clock_out)}</td>
+    <td>${durationText(breakDuration(row.breaks))}</td><td><strong>${durationText(netHours(row))}</strong></td>
+    <td>${escapeHtml(row.notes || "—")}</td>
+  </tr>`).join("");
+}
+function renderDashboard() {
+  const records = state.attendance;
+  const todayRows = records.filter((row) => row.clock_in.slice(0, 10) === today());
+  const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7)); weekStart.setHours(0, 0, 0, 0);
+  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const sum = (rows) => rows.reduce((total, row) => total + netHours(row), 0);
+  $("#today-hours").textContent = durationText(sum(todayRows));
+  $("#week-hours").textContent = durationText(sum(records.filter((row) => new Date(row.clock_in) >= weekStart)));
+  $("#month-hours").textContent = durationText(sum(records.filter((row) => new Date(row.clock_in) >= monthStart)));
+  const latest = records[0];
+  $("#latest-entry").innerHTML = latest ? `<div class="latest-content">
+    <div class="latest-item"><span>תאריך</span><strong>${formatDate(latest.clock_in.slice(0, 10))}</strong></div>
+    <div class="latest-item"><span>שעות עבודה</span><strong>${durationText(netHours(latest))}</strong></div>
+    <div class="latest-item"><span>כניסה</span><strong>${formatTime(latest.clock_in)}</strong></div>
+    <div class="latest-item"><span>יציאה</span><strong>${formatTime(latest.clock_out)}</strong></div>
+  </div>` : '<div class="empty-state">אין עדיין דיווחים להצגה.</div>';
+  renderRows("#recent-rows", records.slice(0, 5));
+  renderShiftControls();
+}
+
+async function loadProfile() {
+  const { data, error } = await supabase.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
+  if (error) throw error;
+  state.profile = data;
+  if (!data) {
+    const suggestedName = state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "משתמש";
+    const { data: created, error: insertError } = await supabase.from("profiles").insert({ id: state.user.id, full_name: suggestedName }).select().single();
+    if (insertError) throw insertError;
+    state.profile = created;
+  }
+  updateProfile();
+}
+async function loadAttendance() {
+  const { data, error } = await supabase.from("attendance").select("*").eq("employee_id", state.user.id).order("clock_in", { ascending: false }).limit(500);
+  if (error) throw error;
+  state.attendance = data || [];
+  state.activeShift = state.attendance.find((row) => !row.clock_out) || null;
+  renderDashboard();
+  if (state.currentView === "attendance") renderAttendance();
+}
+function renderAttendance() {
+  const month = $("#attendance-month").value || monthValue();
+  renderRows("#attendance-rows", state.attendance.filter((row) => row.clock_in.startsWith(month)));
+}
+async function loadEmployees() {
+  if (state.profile?.role !== "manager") return;
+  const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at").order("full_name");
+  if (error) return notify(error.message);
+  state.employees = data || [];
+  $("#employee-rows").innerHTML = state.employees.map((employee) => `<tr><td>${escapeHtml(employee.full_name || "—")}</td><td>${escapeHtml(employee.department || "—")}</td><td>${employee.role === "manager" ? "מנהל" : "עובד"}</td><td>${formatDate(employee.created_at?.slice(0, 10))}</td></tr>`).join("") || '<tr><td colspan="4" class="empty-state">אין עובדים להצגה.</td></tr>';
+}
+async function loadReports() {
+  if (state.profile?.role !== "manager") return;
+  const month = $("#report-month").value || monthValue();
+  const { data, error } = await supabase.from("attendance").select("employee_id, clock_in, clock_out, breaks").gte("clock_in", `${month}-01T00:00:00`).lt("clock_in", nextMonth(month));
+  if (error) return notify(error.message);
+  const totals = new Map();
+  (data || []).forEach((row) => {
+    const current = totals.get(row.employee_id) || { hours: 0, days: new Set() };
+    current.hours += netHours(row);
+    current.days.add(row.clock_in.slice(0, 10));
+    totals.set(row.employee_id, current);
+  });
+  const employees = state.employees.length ? state.employees : (await supabase.from("profiles").select("id, full_name, department")).data || [];
+  const reportRows = employees.filter((employee) => totals.has(employee.id)).map((employee) => {
+    const total = totals.get(employee.id);
+    return { name: employee.full_name, department: employee.department, days: total.days.size, hours: total.hours };
+  });
+  state.reportRows = reportRows;
+  $("#report-rows").innerHTML = reportRows.map((row) => `<tr><td>${escapeHtml(row.name || "—")}</td><td>${escapeHtml(row.department || "—")}</td><td>${row.days}</td><td><strong>${durationText(row.hours)}</strong></td></tr>`).join("") || '<tr><td colspan="4" class="empty-state">אין נתונים לחודש זה.</td></tr>';
+}
+function nextMonth(month) {
+  const [year, number] = month.split("-").map(Number);
+  return new Date(year, number, 1).toISOString();
+}
+async function runAction(action) {
+  const buttons = { in: $("#clock-in-button"), out: $("#clock-out-button"), breakStart: $("#break-start-button"), breakEnd: $("#break-end-button") };
+  const button = buttons[action];
+  setBusy(button, true);
+  setMessage("#attendance-message");
+  try {
+    const now = new Date().toISOString();
+    if (action === "in") {
+      const { error } = await supabase.from("attendance").insert({ employee_id: state.user.id, clock_in: now, breaks: [], on_break: false });
+      if (error) throw error;
+    } else {
+      if (!state.activeShift) throw new Error("לא נמצאה משמרת פעילה.");
+      const current = state.activeShift;
+      let update;
+      if (action === "out") {
+        if (current.on_break) throw new Error("יש לסיים את ההפסקה לפני סיום יום העבודה.");
+        update = { clock_out: now, on_break: false };
+      } else if (action === "breakStart") {
+        if (current.on_break) throw new Error("אתה כבר נמצא בהפסקה.");
+        update = { on_break: true, breaks: [...(current.breaks || []), { start: now, end: null }] };
+      } else {
+        const breaks = [...(current.breaks || [])];
+        const last = breaks[breaks.length - 1];
+        if (!current.on_break || !last || last.end) throw new Error("לא נמצאה הפסקה פעילה.");
+        breaks[breaks.length - 1] = { ...last, end: now };
+        update = { on_break: false, breaks };
+      }
+      const { error } = await supabase.from("attendance").update(update).eq("id", current.id).eq("employee_id", state.user.id);
+      if (error) throw error;
+    }
+    await loadAttendance();
+    notify("הדיווח נשמר בהצלחה.");
+  } catch (error) {
+    setMessage("#attendance-message", error.message);
+  } finally {
+    setBusy(button, false);
+  }
+}
+async function signIn(event) {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector("button[type=submit]");
+  setBusy(button, true, "מתחבר...");
+  const form = new FormData(event.currentTarget);
+  const { error } = await supabase.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") });
+  if (error) setMessage("#auth-message", error.message);
+  setBusy(button, false, "התחברות");
+}
+async function initializeSession(session) {
+  if (!session?.user) {
+    state.user = null; state.profile = null;
+    showAuth();
+    setConnection(false, "לא מחובר");
+    return;
+  }
+  state.user = session.user;
+  try {
+    await loadProfile();
+    showApp();
+    setConnection(true, "מחובר למסד הנתונים");
+    await loadAttendance();
+  } catch (error) {
+    showAuth(`שגיאה בטעינת המשתמש: ${error.message}`);
+    setConnection(false, "שגיאת חיבור");
+  }
+}
+function exportCsv() {
+  const rows = state.reportRows || [];
+  const csv = [["עובד", "מחלקה", "ימי עבודה", "שעות"], ...rows.map((row) => [row.name, row.department, row.days, durationText(row.hours)])];
+  const content = "\uFEFF" + csv.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
+  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
+  const link = document.createElement("a");
+  link.href = url; link.download = `hours-report-${$("#report-month").value || monthValue()}.csv`; link.click();
+  URL.revokeObjectURL(url);
+}
+
+$("#sign-in-form").addEventListener("submit", signIn);
+$("#sign-out-button").addEventListener("click", async () => { await supabase.auth.signOut(); });
+$("#clock-in-button").addEventListener("click", () => runAction("in"));
+$("#clock-out-button").addEventListener("click", () => runAction("out"));
+$("#break-start-button").addEventListener("click", () => runAction("breakStart"));
+$("#break-end-button").addEventListener("click", () => runAction("breakEnd"));
+$("#refresh-button").addEventListener("click", async () => { if (state.user) { await loadAttendance(); notify("הנתונים עודכנו."); } });
+$("#attendance-month").value = monthValue();
+$("#report-month").value = monthValue();
+$("#attendance-month").addEventListener("change", renderAttendance);
+$("#report-month").addEventListener("change", loadReports);
+$("#export-csv-button").addEventListener("click", exportCsv);
+$$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+$$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
+renderClock();
+window.setInterval(renderClock, 1000);
+supabase.auth.onAuthStateChange((_event, session) => { void initializeSession(session); });
+const { data: { session } } = await supabase.auth.getSession();
+await initializeSession(session);
