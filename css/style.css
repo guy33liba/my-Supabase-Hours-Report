@@ -160,3 +160,14 @@ body:not(.is-authenticated) .auth-card {
 
 /* Keep the hidden state authoritative. */
 .hidden { display: none; }
+
+.employee-create-panel { margin-bottom: 18px; }
+.employee-form { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 14px; margin-top: 20px; }
+.employee-form label { display: grid; gap: 6px; color: #68748b; font-size: 12px; }
+.employee-form input { width: 100%; min-height: 39px; padding: 9px 11px; border: 1px solid #e3e7ef; border-radius: 8px; color: #4b566d; background: white; outline: none; }
+.employee-form input:focus { border-color: #8798f0; box-shadow: 0 0 0 3px #6178e917; }
+.employee-form button { align-self: end; min-height: 39px; }
+.employee-form-message { text-align: right; }
+@media (max-width: 720px) {
+  .employee-form { grid-template-columns: 1fr; }
+}
