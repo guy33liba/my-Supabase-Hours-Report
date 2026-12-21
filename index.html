@@ -59,6 +59,10 @@
             <article class="stat-card"><div class="stat-icon violet">▦</div><span>השבוע</span><strong id="week-hours">—</strong><small>סך שעות השבוע</small></article>
             <article class="stat-card"><div class="stat-icon green">✓</div><span>החודש</span><strong id="month-hours">—</strong><small>סך שעות החודש</small></article>
           </div>
+          <article class="panel weekly-panel">
+            <div class="panel-heading"><div><h3>שעות עבודה השבוע</h3><p>חלוקה לפי ימים, מיום שני עד היום</p></div><span class="chart-total" id="weekly-total">0:00 שעות</span></div>
+            <div class="weekly-chart" id="weekly-chart" role="img" aria-label="גרף שעות עבודה לפי ימים"></div>
+          </article>
           <div class="dashboard-grid">
             <article class="panel clock-panel">
               <div class="panel-heading"><div><h3>שעון נוכחות</h3><p>ניהול יום העבודה שלך</p></div><span class="live-pill"><i></i> נוכחות</span></div>
@@ -77,7 +81,7 @@
         </section>
 
         <section class="view" id="view-employees">
-          <div class="section-toolbar"><div><h2>עובדים</h2><p>רשימת העובדים במערכת</p></div></div>
+          <div class="section-toolbar employee-toolbar"><div><h2>עובדים</h2><p>רשימת העובדים במערכת</p></div><input id="employee-search" type="search" aria-label="חיפוש עובדים" placeholder="חיפוש לפי שם או מחלקה"></div>
           <article class="panel employee-create-panel">
             <div class="panel-heading"><div><h3>הוספת עובד חדש</h3><p>יצירת משתמש והגדרת פרטי התחברות</p></div></div>
             <form id="create-employee-form" class="employee-form">
