@@ -78,6 +78,17 @@
 
         <section class="view" id="view-employees">
           <div class="section-toolbar"><div><h2>עובדים</h2><p>רשימת העובדים במערכת</p></div></div>
+          <article class="panel employee-create-panel">
+            <div class="panel-heading"><div><h3>הוספת עובד חדש</h3><p>יצירת משתמש והגדרת פרטי התחברות</p></div></div>
+            <form id="create-employee-form" class="employee-form">
+              <label>שם מלא<input name="full_name" type="text" minlength="2" maxlength="100" required placeholder="שם העובד"></label>
+              <label>אימייל<input name="email" type="email" required placeholder="employee@example.com"></label>
+              <label>סיסמה זמנית<input name="password" type="password" minlength="8" maxlength="72" required autocomplete="new-password" placeholder="לפחות 8 תווים"></label>
+              <label>מחלקה<input name="department" type="text" maxlength="100" placeholder="שם המחלקה"></label>
+              <button class="primary-button" type="submit">יצירת עובד</button>
+            </form>
+            <p class="form-message employee-form-message" id="employee-form-message" role="status"></p>
+          </article>
           <article class="panel"><div class="table-wrap"><table><thead><tr><th>שם העובד</th><th>מחלקה</th><th>תפקיד</th><th>הצטרף בתאריך</th></tr></thead><tbody id="employee-rows"></tbody></table></div></article>
         </section>
 
