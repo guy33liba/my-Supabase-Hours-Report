@@ -550,3 +550,27 @@ td { color: #302719; font-weight: 600; }
   .clock-panel .clock-display { font-size: clamp(48px, 13vw, 64px); }
   .clock-panel .clock-actions button { flex: 1 1 135px; min-width: 0; }
 }
+
+
+/* Passkey enrollment and biometric sign-in. */
+.passkey-panel {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 14px 22px;
+  margin: 0 0 20px;
+  padding: 18px 22px;
+  border-color: #cdb77f;
+  background: linear-gradient(115deg, #fffdf7, #f2ead8 58%, #edf4ef);
+}
+.passkey-copy { flex: 1 1 260px; }
+.passkey-copy h3 { margin: 0 0 5px; color: #302719; font-size: 17px; }
+.passkey-copy p { margin: 0; color: #514735; font-size: 13px; line-height: 1.6; }
+.passkey-panel > button { min-height: 44px; }
+.passkey-panel .form-message { flex-basis: 100%; margin: 0; }
+.passkey-login-button { margin-top: 10px; border-color: #b99a5e; color: #59431f; font-weight: 800; }
+@media (max-width: 720px) {
+  .passkey-panel { align-items: stretch; padding: 17px 14px; }
+  .passkey-panel > button { width: 100%; }
+}
