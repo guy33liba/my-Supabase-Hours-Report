@@ -344,7 +344,7 @@ async function verifyEmailOtp(event) {
   const button = event.currentTarget.querySelector('button[type="submit"]');
   const originalLabel = button.textContent;
   const token = $("#email-otp-code").value.trim();
-  if (!/^\\d{6}$/.test(token)) {
+  if (!/^\d{6}$/.test(token)) {
     setMessage("#auth-message", "יש להזין קוד בן 6 ספרות.");
     return;
   }
@@ -432,6 +432,9 @@ function exportCsv() {
 $("#sign-in-form").addEventListener("submit", signIn);
 $("#email-otp-toggle").addEventListener("click", requestEmailOtp);
 $("#email-otp-form").addEventListener("submit", verifyEmailOtp);
+$("#email-otp-code").addEventListener("input", (event) => {
+  event.currentTarget.value = event.currentTarget.value.replace(/\D/g, "").slice(0, 6);
+});
 $("#email-otp-resend").addEventListener("click", resendEmailOtp);
 $("#email-otp-back").addEventListener("click", () => {
   setOtpMode(false);
