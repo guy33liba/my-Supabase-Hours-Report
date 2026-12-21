@@ -262,3 +262,26 @@ input:focus, .employee-form input:focus {
     animation-iteration-count: 1;
   }
 }
+
+
+/* Weekly activity chart and employee directory refinements. */
+.weekly-panel { margin-bottom: 20px; }
+.chart-total { padding: 7px 12px; border: 1px solid #e8dcc5; border-radius: 999px; background: #fbf6eb; color: #805d22; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
+.weekly-chart { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 14px; min-height: 174px; padding: 22px 8px 0; }
+.weekly-day { display: grid; grid-template-rows: 20px 1fr 20px; justify-items: center; gap: 8px; min-width: 0; }
+.weekly-day > strong { color: #78613a; font-size: 11px; font-variant-numeric: tabular-nums; }
+.weekly-bar-track { display: flex; align-items: flex-end; justify-content: center; width: min(100%, 42px); height: 100px; overflow: hidden; border-radius: 9px 9px 4px 4px; background: #f4eee2; }
+.weekly-bar { display: block; width: 100%; min-height: 0; border-radius: 8px 8px 3px 3px; background: linear-gradient(180deg, #dfc27e, #a77b2d); transition: height .25s ease; }
+.weekly-day-label { color: #756b59; font-size: 12px; font-weight: 700; }
+.employee-toolbar input { width: min(100%, 280px); min-height: 42px; padding: 9px 13px; border: 1px solid #e5dccb; border-radius: 11px; background: #fffefa; }
+.employee-name-cell { display: inline-flex; align-items: center; gap: 10px; }
+.employee-avatar { display: inline-grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #f4ead5; color: #896522; font-size: 12px; font-weight: 800; }
+.role-pill { display: inline-block; padding: 4px 10px; border: 1px solid #dcecdf; border-radius: 999px; background: #f0f7ef; color: #39734f; font-size: 11px; font-weight: 700; }
+.role-pill.manager { border-color: #ead9b5; background: #fbf3e2; color: #896522; }
+@media (max-width: 720px) {
+  .weekly-chart { gap: 5px; padding-inline: 0; }
+  .weekly-day > strong { font-size: 9px; }
+  .weekly-day-label { font-size: 10px; }
+  .weekly-bar-track { width: min(100%, 30px); }
+  .employee-toolbar input { width: 100%; }
+}
