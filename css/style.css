@@ -403,3 +403,73 @@ th { background: linear-gradient(110deg, #f1eadb, #f7f2e7 52%, #eaf1ed); }
 @media (prefers-reduced-motion: reduce) {
   .weekly-day, .weekly-bar { transition: none; }
 }
+
+
+/* Contrast refinement: stronger text, surfaces and navigation separation. */
+:root {
+  --muted: #5e5548;
+  --ink-soft: #3d3428;
+  --border: #d7c7a8;
+}
+body { color: #241f18; }
+.eyebrow, .welcome-row p, .section-toolbar p, .panel-heading p,
+.stat-card small, .clock-date, .sidebar-bottom { color: #5b5142; }
+h1, .welcome-row h2, .section-toolbar h2,
+.panel-heading h3, .stat-card strong { color: #211b13; }
+.stat-card, .panel {
+  background: linear-gradient(145deg, #ffffff 0%, #fffdf7 100%);
+  border-color: #cdbb96;
+  box-shadow: 0 14px 32px rgba(48, 37, 19, .11), inset 0 1px #fff;
+}
+.stat-card > span { color: #514027; }
+.stat-card small { color: #5c5346; }
+th {
+  color: #493515;
+  background: linear-gradient(110deg, #e9ddc4, #f4ecdc 52%, #e0ebe5);
+}
+td { color: #30291f; }
+tbody tr:nth-child(even) { background: #f5f0e6; }
+tbody tr:hover { background: #eee2c9; }
+.date-chip, .chart-total {
+  color: #5c4118;
+  border-color: #c6a96c;
+  background: linear-gradient(135deg, #fff8e8, #f0e1bf);
+}
+.sidebar {
+  background: linear-gradient(160deg, #201b14 0%, #302719 54%, #17140f 100%);
+  border-left-color: #9a783e;
+}
+.nav-link { color: #f0e6d3; }
+.nav-link:hover { color: #ffe0a0; background: rgba(221, 177, 91, .2); }
+.nav-link.active {
+  color: #21180b;
+  background: linear-gradient(105deg, #f0cf83, #c3943e);
+  border-color: #f7dfa9;
+}
+.profile-copy span { color: #e0d0b2; }
+.primary-button {
+  color: #fff;
+  background: linear-gradient(120deg, #b88a36, #80571d);
+  border-color: #80571d;
+}
+.secondary-button {
+  color: #45351d;
+  border-color: #cbb88f;
+  background: #fffdf8;
+}
+.live-pill { color: #176044; background: #e4f4eb; border-color: #a9d8bc; }
+.weekly-day > strong { color: #4b3718; background: #f2e8d4; }
+.weekly-day-label { color: #493b27; }
+.weekly-bar-track { border-color: #d8c9ac; background-color: #e9e0d0; }
+input, .employee-form input, input[type="month"] {
+  color: #2d261d;
+  border-color: #cbbd9f;
+  background: #fff;
+}
+input::placeholder, .employee-form input::placeholder { color: #766b5a; opacity: 1; }
+.text-button { color: #59431f; }
+.text-button:hover { color: #35230b; background: #f0e4cc; }
+@media (max-width: 720px) {
+  .stat-card, .panel { border-color: #d1bf9b; }
+  .nav-link { color: #f5ead8; }
+}
