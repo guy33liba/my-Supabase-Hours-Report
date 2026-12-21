@@ -511,3 +511,42 @@ td { color: #302719; font-weight: 600; }
 @media (max-width: 720px) {
   #sign-out-button { min-width: 92px; min-height: 44px; padding: 10px 16px; font-size: 15px; }
 }
+
+
+/* Attendance clock: primary action at the top of the dashboard. */
+.clock-panel {
+  margin: 0 0 20px;
+  padding: 26px 30px 24px;
+  border: 2px solid #c6a96c;
+  background: linear-gradient(120deg, #fffdf7 0%, #f7efdc 52%, #edf4ef 100%);
+  box-shadow: 0 16px 36px rgba(75, 57, 25, .13), inset 0 1px #fff;
+}
+.clock-panel .panel-heading { align-items: center; padding-bottom: 12px; }
+.clock-panel .panel-heading h3 { font-size: 20px; }
+.clock-panel .clock-display {
+  margin: 12px 0 0;
+  font-size: clamp(54px, 7vw, 76px);
+  line-height: 1.2;
+  color: #2b2114;
+}
+.clock-panel .clock-date {
+  margin: 6px 0 18px;
+  text-align: center;
+  color: #514735;
+  font-size: 14px;
+  font-weight: 700;
+}
+.clock-panel .clock-actions { gap: 12px; }
+.clock-panel .clock-actions button {
+  min-width: 150px;
+  min-height: 48px;
+  font-size: 15px;
+  font-weight: 800;
+}
+.clock-panel #attendance-message { margin: 10px 0 0; text-align: center; }
+@media (max-width: 720px) {
+  .clock-panel { padding: 20px 14px 18px; }
+  .clock-panel .panel-heading h3 { font-size: 18px; }
+  .clock-panel .clock-display { font-size: clamp(48px, 13vw, 64px); }
+  .clock-panel .clock-actions button { flex: 1 1 135px; min-width: 0; }
+}
