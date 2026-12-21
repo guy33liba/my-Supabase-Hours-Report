@@ -91,6 +91,34 @@ function renderRows(target, rows) {
     <td>${escapeHtml(row.notes || "—")}</td>
   </tr>`).join("");
 }
+function renderWeeklyChart(records) {
+  const now = new Date();
+  const monday = new Date(now);
+  monday.setHours(0, 0, 0, 0);
+  monday.setDate(monday.getDate() - ((monday.getDay() + 6) % 7));
+  const days = Array.from({ length: 7 }, (_, index) => {
+    const date = new Date(monday);
+    date.setDate(monday.getDate() + index);
+    const key = localDateKey(date);
+    const hours = records
+      .filter((row) => row.clock_in.slice(0, 10) === key)
+      .reduce((sum, row) => sum + netHours(row), 0);
+    return { label: date.toLocaleDateString("he-IL", { weekday: "short" }), hours, key };
+  });
+  const maximum = Math.max(8, ...days.map((day) => day.hours));
+  const total = days.reduce((sum, day) => sum + day.hours, 0);
+  $("#weekly-total").textContent = `${durationText(total)} שעות`;
+  $("#weekly-chart").innerHTML = days.map((day) => {
+    const height = day.hours ? Math.max(5, (day.hours / maximum) * 100) : 0;
+    const value = durationText(day.hours);
+    return `<div class="weekly-day" aria-label="${day.label}: ${value}">
+      <strong>${day.hours ? value : "—"}</strong>
+      <div class="weekly-bar-track"><span class="weekly-bar" style="height:${height}%"></span></div>
+      <span class="weekly-day-label">${day.label}</span>
+    </div>`;
+  }).join("");
+}
+
 function renderDashboard() {
   const records = state.attendance;
   const todayRows = records.filter((row) => row.clock_in.slice(0, 10) === today());
@@ -100,6 +128,7 @@ function renderDashboard() {
   $("#today-hours").textContent = durationText(sum(todayRows));
   $("#week-hours").textContent = durationText(sum(records.filter((row) => new Date(row.clock_in) >= weekStart)));
   $("#month-hours").textContent = durationText(sum(records.filter((row) => row.clock_in.slice(0, 7) === monthKey)));
+  renderWeeklyChart(records);
   const latest = records[0];
   $("#latest-entry").innerHTML = latest ? `<div class="latest-content">
     <div class="latest-item"><span>תאריך</span><strong>${formatDate(latest.clock_in.slice(0, 10))}</strong></div>
@@ -158,12 +187,24 @@ async function createEmployee(event) {
     setBusy(button, false, originalLabel);
   }
 }
+function renderEmployeeRows() {
+  const query = $("#employee-search").value.trim().toLocaleLowerCase("he");
+  const filtered = state.employees.filter((employee) =>
+    [employee.full_name, employee.department].some((value) => String(value || "").toLocaleLowerCase("he").includes(query))
+  );
+  $("#employee-rows").innerHTML = filtered.map((employee) => `<tr>
+    <td><span class="employee-name-cell"><span class="employee-avatar">${escapeHtml((employee.full_name || "?").trim().charAt(0))}</span>${escapeHtml(employee.full_name || "—")}</span></td>
+    <td>${escapeHtml(employee.department || "—")}</td>
+    <td><span class="role-pill ${employee.role === "manager" ? "manager" : ""}">${employee.role === "manager" ? "מנהל" : "עובד"}</span></td>
+    <td>${formatDate(employee.created_at?.slice(0, 10))}</td>
+  </tr>`).join("") || '<tr><td colspan="4" class="empty-state">לא נמצאו עובדים מתאימים.</td></tr>';
+}
 async function loadEmployees() {
   if (state.profile?.role !== "manager") return;
   const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at").order("full_name");
   if (error) return notify(error.message);
   state.employees = data || [];
-  $("#employee-rows").innerHTML = state.employees.map((employee) => `<tr><td>${escapeHtml(employee.full_name || "—")}</td><td>${escapeHtml(employee.department || "—")}</td><td>${employee.role === "manager" ? "מנהל" : "עובד"}</td><td>${formatDate(employee.created_at?.slice(0, 10))}</td></tr>`).join("") || '<tr><td colspan="4" class="empty-state">אין עובדים להצגה.</td></tr>';
+  renderEmployeeRows();
 }
 async function loadReports() {
   if (state.profile?.role !== "manager") return;
@@ -279,6 +320,7 @@ $("#refresh-button").addEventListener("click", async () => { if (!state.user) re
 $("#attendance-month").value = monthValue();
 $("#report-month").value = monthValue();
 $("#attendance-month").addEventListener("change", renderAttendance);
+$("#employee-search").addEventListener("input", renderEmployeeRows);
 $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
 $$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
