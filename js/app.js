@@ -301,6 +301,88 @@ async function registerPasskey() {
     setBusy(button, false, originalLabel);
   }
 }
+let otpEmail = "";
+
+function setOtpMode(enabled) {
+  $("#password-login-fields").classList.toggle("hidden", enabled);
+  $("#email-otp-toggle").classList.toggle("hidden", enabled);
+  $("#passkey-sign-in-button").classList.toggle("hidden", enabled);
+  $("#email-otp-form").classList.toggle("hidden", !enabled);
+  $("#password").required = !enabled;
+  $("#email").readOnly = enabled;
+  if (enabled) $("#email-otp-code").focus();
+}
+
+async function requestEmailOtp() {
+  const email = $("#email").value.trim().toLowerCase();
+  if (!email) {
+    setMessage("#auth-message", "יש להזין כתובת אימייל.");
+    $("#email").focus();
+    return;
+  }
+  const button = $("#email-otp-toggle");
+  setBusy(button, true, "שולח קוד...");
+  setMessage("#auth-message");
+  try {
+    const { error } = await supabase.auth.signInWithOtp({
+      email,
+      options: { shouldCreateUser: false }
+    });
+    if (error) throw error;
+    otpEmail = email;
+    setOtpMode(true);
+    setMessage("#auth-message", "שלחנו קוד בן 6 ספרות לכתובת המייל שלך.");
+  } catch (error) {
+    setMessage("#auth-message", error.message || "לא ניתן לשלוח קוד למייל.");
+  } finally {
+    setBusy(button, false, "כניסה עם קוד חד־פעמי למייל");
+  }
+}
+
+async function verifyEmailOtp(event) {
+  event.preventDefault();
+  const button = event.currentTarget.querySelector('button[type="submit"]');
+  const originalLabel = button.textContent;
+  const token = $("#email-otp-code").value.trim();
+  if (!/^\\d{6}$/.test(token)) {
+    setMessage("#auth-message", "יש להזין קוד בן 6 ספרות.");
+    return;
+  }
+  setBusy(button, true, "מאמת קוד...");
+  setMessage("#auth-message");
+  try {
+    const { error } = await supabase.auth.verifyOtp({
+      email: otpEmail,
+      token,
+      type: "email"
+    });
+    if (error) throw error;
+  } catch (error) {
+    setMessage("#auth-message", error.message || "הקוד שגוי או שפג תוקפו.");
+  } finally {
+    setBusy(button, false, originalLabel);
+  }
+}
+
+async function resendEmailOtp() {
+  if (!otpEmail) return;
+  const button = $("#email-otp-resend");
+  setBusy(button, true, "שולח...");
+  setMessage("#auth-message");
+  try {
+    const { error } = await supabase.auth.signInWithOtp({
+      email: otpEmail,
+      options: { shouldCreateUser: false }
+    });
+    if (error) throw error;
+    setMessage("#auth-message", "שלחנו קוד חדש. בדוק את תיבת הדואר.");
+  } catch (error) {
+    setMessage("#auth-message", error.message || "לא ניתן לשלוח קוד נוסף.");
+  } finally {
+    setBusy(button, false, "שליחת קוד נוסף");
+  }
+}
+
 async function signInWithPasskey() {
   const button = $("#passkey-sign-in-button");
   if (!window.isSecureContext || !("PublicKeyCredential" in window)) {
@@ -348,6 +430,14 @@ function exportCsv() {
 }
 
 $("#sign-in-form").addEventListener("submit", signIn);
+$("#email-otp-toggle").addEventListener("click", requestEmailOtp);
+$("#email-otp-form").addEventListener("submit", verifyEmailOtp);
+$("#email-otp-resend").addEventListener("click", resendEmailOtp);
+$("#email-otp-back").addEventListener("click", () => {
+  setOtpMode(false);
+  $("#email-otp-code").value = "";
+  setMessage("#auth-message");
+});
 $("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
 $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
