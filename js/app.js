@@ -4,15 +4,16 @@ const state = { user: null, profile: null, attendance: [], activeShift: null, em
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const dateOptions = { day: "numeric", month: "long", year: "numeric" };
-const today = () => new Date().toISOString().slice(0, 10);
-const monthValue = () => new Date().toISOString().slice(0, 7);
+const localDateKey = (date = new Date()) => { const y = date.getFullYear(); const m = String(date.getMonth() + 1).padStart(2, "0"); const d = String(date.getDate()).padStart(2, "0"); return `${y}-${m}-${d}`; };
+const today = () => localDateKey();
+const monthValue = () => localDateKey().slice(0, 7);
 const formatDate = (value) => value ? new Date(value + "T12:00:00").toLocaleDateString("he-IL", dateOptions) : "—";
 const formatTime = (value) => value ? new Date(value).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "—";
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const hoursBetween = (start, end) => Math.max(0, (new Date(end || Date.now()) - new Date(start)) / 3600000);
 const durationText = (hours) => `${Math.floor(hours)}:${String(Math.round((hours % 1) * 60)).padStart(2, "0")}`;
 const breakDuration = (breaks = []) => breaks.reduce((sum, item) => sum + (item.end ? hoursBetween(item.start, item.end) : 0), 0);
-const netHours = (row) => Math.max(0, hoursBetween(row.clock_in, row.clock_out) - breakDuration(row.breaks));
+const netHours = (row) => { const totalBreaks = (row.breaks || []).reduce((sum, item) => { const end = item.end || (row.on_break && !row.clock_out ? new Date().toISOString() : null); return sum + (end ? hoursBetween(item.start, end) : 0); }, 0); return Math.max(0, hoursBetween(row.clock_in, row.clock_out) - totalBreaks); };
 const notify = (message) => {
   const toast = $("#toast");
   toast.textContent = message;
@@ -92,11 +93,11 @@ function renderDashboard() {
   const records = state.attendance;
   const todayRows = records.filter((row) => row.clock_in.slice(0, 10) === today());
   const weekStart = new Date(); weekStart.setDate(weekStart.getDate() - ((weekStart.getDay() + 6) % 7)); weekStart.setHours(0, 0, 0, 0);
-  const monthStart = new Date(); monthStart.setDate(1); monthStart.setHours(0, 0, 0, 0);
+  const monthKey = monthValue();
   const sum = (rows) => rows.reduce((total, row) => total + netHours(row), 0);
   $("#today-hours").textContent = durationText(sum(todayRows));
   $("#week-hours").textContent = durationText(sum(records.filter((row) => new Date(row.clock_in) >= weekStart)));
-  $("#month-hours").textContent = durationText(sum(records.filter((row) => new Date(row.clock_in) >= monthStart)));
+  $("#month-hours").textContent = durationText(sum(records.filter((row) => row.clock_in.slice(0, 7) === monthKey)));
   const latest = records[0];
   $("#latest-entry").innerHTML = latest ? `<div class="latest-content">
     <div class="latest-item"><span>תאריך</span><strong>${formatDate(latest.clock_in.slice(0, 10))}</strong></div>
@@ -142,7 +143,9 @@ async function loadEmployees() {
 async function loadReports() {
   if (state.profile?.role !== "manager") return;
   const month = $("#report-month").value || monthValue();
-  const { data, error } = await supabase.from("attendance").select("employee_id, clock_in, clock_out, breaks").gte("clock_in", `${month}-01T00:00:00`).lt("clock_in", nextMonth(month));
+  const start = new Date(`${month}-01T00:00:00`);
+  const end = new Date(Number(month.slice(0, 4)), Number(month.slice(5, 7)), 1);
+  const { data, error } = await supabase.from("attendance").select("employee_id, clock_in, clock_out, breaks, on_break").gte("clock_in", start.toISOString()).lt("clock_in", end.toISOString());
   if (error) return notify(error.message);
   const totals = new Map();
   (data || []).forEach((row) => {
@@ -151,7 +154,8 @@ async function loadReports() {
     current.days.add(row.clock_in.slice(0, 10));
     totals.set(row.employee_id, current);
   });
-  const employees = state.employees.length ? state.employees : (await supabase.from("profiles").select("id, full_name, department")).data || [];
+  let employees = state.employees;
+  if (!employees.length) { const { data: employeeData, error: employeeError } = await supabase.from("profiles").select("id, full_name, department"); if (employeeError) return notify(employeeError.message); employees = employeeData || []; }
   const reportRows = employees.filter((employee) => totals.has(employee.id)).map((employee) => {
     const total = totals.get(employee.id);
     return { name: employee.full_name, department: employee.department, days: total.days.size, hours: total.hours };
@@ -204,11 +208,12 @@ async function runAction(action) {
 async function signIn(event) {
   event.preventDefault();
   const button = event.currentTarget.querySelector("button[type=submit]");
+  const originalLabel = button.textContent;
   setBusy(button, true, "מתחבר...");
-  const form = new FormData(event.currentTarget);
-  const { error } = await supabase.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") });
-  if (error) setMessage("#auth-message", error.message);
-  setBusy(button, false, "התחברות");
+  setMessage("#auth-message");
+  try { const form = new FormData(event.currentTarget); const { error } = await supabase.auth.signInWithPassword({ email: form.get("email"), password: form.get("password") }); if (error) throw error; }
+  catch (error) { setMessage("#auth-message", error.message); }
+  finally { setBusy(button, false, originalLabel); }
 }
 async function initializeSession(session) {
   if (!session?.user) {
@@ -235,16 +240,16 @@ function exportCsv() {
   const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
   const link = document.createElement("a");
   link.href = url; link.download = `hours-report-${$("#report-month").value || monthValue()}.csv`; link.click();
-  URL.revokeObjectURL(url);
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 }
 
 $("#sign-in-form").addEventListener("submit", signIn);
-$("#sign-out-button").addEventListener("click", async () => { await supabase.auth.signOut(); });
+$("#sign-out-button").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) notify(`שגיאה ביציאה: ${error.message}`); });
 $("#clock-in-button").addEventListener("click", () => runAction("in"));
 $("#clock-out-button").addEventListener("click", () => runAction("out"));
 $("#break-start-button").addEventListener("click", () => runAction("breakStart"));
 $("#break-end-button").addEventListener("click", () => runAction("breakEnd"));
-$("#refresh-button").addEventListener("click", async () => { if (state.user) { await loadAttendance(); notify("הנתונים עודכנו."); } });
+$("#refresh-button").addEventListener("click", async () => { if (!state.user) return; try { await loadAttendance(); notify("הנתונים עודכנו."); } catch (error) { notify(`שגיאה ברענון: ${error.message}`); } });
 $("#attendance-month").value = monthValue();
 $("#report-month").value = monthValue();
 $("#attendance-month").addEventListener("change", renderAttendance);
@@ -254,6 +259,6 @@ $$(".nav-link").forEach((button) => button.addEventListener("click", () => switc
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
 renderClock();
 window.setInterval(renderClock, 1000);
-supabase.auth.onAuthStateChange((_event, session) => { void initializeSession(session); });
 const { data: { session } } = await supabase.auth.getSession();
 await initializeSession(session);
+supabase.auth.onAuthStateChange((_event, sessionUpdate) => { void initializeSession(sessionUpdate); });
