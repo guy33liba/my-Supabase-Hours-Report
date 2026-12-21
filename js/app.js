@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 
-const state = { user: null, profile: null, attendance: [], activeShift: null, employees: [], currentView: "dashboard" };
+const state = { user: null, profile: null, attendance: [], activeShift: null, employees: [], leaveRequests: [], leaveBalance: null, currentView: "dashboard" };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const dateOptions = { day: "numeric", month: "long", year: "numeric" };
@@ -57,11 +57,12 @@ function switchView(view) {
   state.currentView = view;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
   $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-  const titles = { dashboard: "סקירה כללית", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות" };
+  const titles = { dashboard: "סקירה כללית", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", leave: "חופשות ומחלות" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
   if (view === "attendance") renderAttendance();
   if (view === "employees") loadEmployees();
   if (view === "reports") loadReports();
+  if (view === "leave") loadLeaveData();
 }
 function renderClock() {
   const now = new Date();
@@ -187,6 +188,103 @@ async function createEmployee(event) {
     setBusy(button, false, originalLabel);
   }
 }
+async function loadLeaveData() {
+  const isManager = state.profile?.role === "manager";
+  const [{ data: requests, error: requestError }, { data: balance, error: balanceError }] = await Promise.all([
+    supabase.from("leave_requests").select("*").order("created_at", { ascending: false }),
+    supabase.from("employee_leave_balances").select("*").eq("employee_id", state.user.id).maybeSingle()
+  ]);
+  if (requestError) return notify(requestError.message);
+  if (balanceError) return notify(balanceError.message);
+  state.leaveRequests = requests || [];
+  state.leaveBalance = balance || { vacation_days: 0, sick_days: 0 };
+  $("#vacation-balance").textContent = Number(state.leaveBalance.vacation_days).toLocaleString("he-IL");
+  $("#sick-balance").textContent = Number(state.leaveBalance.sick_days).toLocaleString("he-IL");
+  $("#leave-balance-editor").classList.toggle("hidden", !isManager);
+  $("#view-leave .manager-only").forEach((item) => item.classList.toggle("hidden", !isManager));
+  $("#leave-list-title").textContent = isManager ? "כל בקשות העובדים" : "הבקשות שלי";
+  if (isManager) {
+    if (!state.employees.length) await loadEmployees();
+    $("#leave-employee-select").innerHTML = state.employees.filter((employee) => employee.role !== "manager").map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name)}</option>`).join("");
+  }
+  renderLeaveRequests();
+}
+function renderLeaveRequests() {
+  const isManager = state.profile?.role === "manager";
+  const rows = state.leaveRequests.map((request) => {
+    const status = { pending: "ממתין לאישור", approved: "אושר", rejected: "נדחה" }[request.status] || request.status;
+    const type = request.leave_type === "vacation" ? "חופשה" : "מחלה";
+    const actions = isManager && request.status === "pending" ? `<button class="text-button leave-action" data-id="${request.id}" data-status="approved">אישור</button><button class="text-button leave-action" data-id="${request.id}" data-status="rejected">דחייה</button>` : "—";
+    const employee = isManager ? state.employees.find((item) => item.id === request.employee_id)?.full_name || "עובד" : "";
+    return `<tr><td>${type}${employee ? `<small class="leave-employee-name">${escapeHtml(employee)}</small>` : ""}</td><td>${formatDate(request.start_date)} – ${formatDate(request.end_date)}</td><td>${Number(request.requested_days)}</td><td><span class="leave-status ${request.status}">${status}</span></td><td>${escapeHtml(request.note || "—")}</td>${isManager ? `<td>${actions}</td>` : ""}</tr>`;
+  }).join("");
+  $("#leave-request-rows").innerHTML = rows || `<tr><td colspan="${isManager ? 6 : 5}" class="empty-state">אין בקשות להצגה.</td></tr>`;
+}
+async function submitLeaveRequest(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  if (values.end_date < values.start_date) return setMessage("#leave-form-message", "תאריך הסיום חייב להיות אחרי תאריך ההתחלה.");
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  setBusy(button, true, "שולח בקשה...");
+  setMessage("#leave-form-message");
+  try {
+    const { error } = await supabase.from("leave_requests").insert({
+      employee_id: state.user.id,
+      leave_type: values.leave_type,
+      start_date: values.start_date,
+      end_date: values.end_date,
+      requested_days: Number(values.requested_days),
+      note: values.note.trim() || null
+    });
+    if (error) throw error;
+    form.reset();
+    setMessage("#leave-form-message", "הבקשה נשלחה למנהל.");
+    await loadLeaveData();
+  } catch (error) {
+    setMessage("#leave-form-message", error.message || "לא ניתן לשלוח בקשה.");
+  } finally {
+    setBusy(button, false, label);
+  }
+}
+async function saveLeaveBalance(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  setBusy(button, true, "שומר...");
+  setMessage("#leave-balance-message");
+  try {
+    const { error } = await supabase.from("employee_leave_balances").upsert({
+      employee_id: values.employee_id,
+      vacation_days: Number(values.vacation_days),
+      sick_days: Number(values.sick_days),
+      updated_at: new Date().toISOString()
+    });
+    if (error) throw error;
+    setMessage("#leave-balance-message", "היתרות נשמרו.");
+    if (values.employee_id === state.user.id) await loadLeaveData();
+  } catch (error) {
+    setMessage("#leave-balance-message", error.message || "לא ניתן לשמור יתרות.");
+  } finally {
+    setBusy(button, false, label);
+  }
+}
+async function reviewLeaveRequest(event) {
+  const button = event.target.closest(".leave-action");
+  if (!button) return;
+  const { error } = await supabase.from("leave_requests").update({
+    status: button.dataset.status,
+    reviewed_by: state.user.id,
+    reviewed_at: new Date().toISOString()
+  }).eq("id", button.dataset.id).eq("status", "pending");
+  if (error) return notify(error.message);
+  await loadLeaveData();
+  notify(button.dataset.status === "approved" ? "הבקשה אושרה." : "הבקשה נדחתה.");
+}
+
 function renderEmployeeRows() {
   const query = $("#employee-search").value.trim().toLocaleLowerCase("he");
   const filtered = state.employees.filter((employee) =>
@@ -444,6 +542,9 @@ $("#email-otp-back").addEventListener("click", () => {
 $("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
 $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
+$("#leave-request-form").addEventListener("submit", submitLeaveRequest);
+$("#leave-balance-form").addEventListener("submit", saveLeaveBalance);
+$("#leave-request-rows").addEventListener("click", reviewLeaveRequest);
 $("#sign-out-button").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) notify(`שגיאה ביציאה: ${error.message}`); });
 $("#clock-in-button").addEventListener("click", () => runAction("in"));
 $("#clock-out-button").addEventListener("click", () => runAction("out"));
