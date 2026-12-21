@@ -673,3 +673,20 @@ td { color: #302719; font-weight: 600; }
   .email-otp-form { gap: 12px; }
   .email-otp-form input { min-height: 54px; font-size: 24px; }
 }
+
+
+/* Leave management */
+.leave-balance-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:20px}
+.leave-form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:end}
+.leave-form label{display:flex;flex-direction:column;gap:7px;color:var(--text-muted,#777);font-size:.88rem}
+.leave-form input,.leave-form select,.leave-form textarea{width:100%;min-width:0;border:1px solid var(--border-color,#d8d0bd);border-radius:10px;padding:11px 12px;background:var(--surface,#fff);color:var(--text-color,inherit);font:inherit}
+.leave-form textarea{resize:vertical}
+.leave-form .leave-note{grid-column:1/-1}
+.leave-form button{justify-self:start;min-width:160px}
+.leave-disclaimer{color:var(--text-muted,#777);font-size:.82rem;margin:12px 4px}
+.leave-status{display:inline-flex;padding:5px 9px;border-radius:20px;font-size:.78rem;background:#f1eadb;color:#735c2b;white-space:nowrap}
+.leave-status.approved{background:#e3f3e9;color:#286342}
+.leave-status.rejected{background:#fbe8e6;color:#9b3931}
+.leave-employee-name{display:block;color:var(--text-muted,#777);font-size:.78rem;margin-top:4px}
+.leave-action{margin-inline-end:8px}
+@media(max-width:700px){.leave-balance-grid{grid-template-columns:1fr 1fr}.leave-form{grid-template-columns:1fr}.leave-form .leave-note{grid-column:auto}.leave-form button{width:100%}}
