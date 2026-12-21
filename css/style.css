@@ -647,3 +647,29 @@ td { color: #302719; font-weight: 600; }
   .stat-icon { display: none; }
   .date-chip { font-size: 10px; }
 }
+
+
+/* Email OTP sign-in. */
+.email-otp-form { display: grid; gap: 10px; margin-top: 12px; text-align: right; }
+.email-otp-form label { margin-top: 5px; color: #514735; font-size: 13px; font-weight: 700; }
+.email-otp-form input {
+  width: 100%;
+  min-height: 50px;
+  padding: 12px 14px;
+  border: 1px solid #cbbd9f;
+  border-radius: 11px;
+  background: #fff;
+  color: #2d261d;
+  text-align: center;
+  direction: ltr;
+  font-size: 22px;
+  font-weight: 800;
+  letter-spacing: .35em;
+  font-variant-numeric: tabular-nums;
+}
+.email-otp-form .text-button { min-height: 38px; }
+#email-otp-toggle { margin-top: 10px; border-color: #c6a96c; color: #59431f; font-weight: 800; }
+@media (max-width: 720px) {
+  .email-otp-form { gap: 12px; }
+  .email-otp-form input { min-height: 54px; font-size: 24px; }
+}
