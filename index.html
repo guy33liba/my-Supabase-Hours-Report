@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="he" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#f5f7fb">
+  <meta name="description" content="דיווח וניהול שעות עבודה">
+  <title>דיווח שעות עבודה</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Heebo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <a class="brand" href="#" aria-label="דיווח שעות - ראשי">
+        <span class="brand-mark">ש</span><span>דיווח שעות</span>
+      </a>
+      <div class="profile-card">
+        <div class="avatar" id="user-avatar">ע</div>
+        <div class="profile-copy"><strong id="user-name">משתמש</strong><span id="user-role">עובד</span></div>
+      </div>
+      <nav class="main-nav" aria-label="ניווט ראשי">
+        <button class="nav-link active" data-view="dashboard"><span>▦</span> סקירה כללית</button>
+        <button class="nav-link" data-view="attendance"><span>◷</span> דיווחי שעות</button>
+        <button class="nav-link manager-only hidden" data-view="employees"><span>♙</span> עובדים</button>
+        <button class="nav-link manager-only hidden" data-view="reports"><span>▤</span> דוחות</button>
+      </nav>
+      <div class="sidebar-bottom"><span class="connection-dot"></span><span id="connection-status">מתחבר למסד הנתונים</span></div>
+    </aside>
+
+    <main class="main-content">
+      <header class="topbar">
+        <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">סקירה כללית</h1></div>
+        <div class="top-actions"><button class="icon-button" id="refresh-button" aria-label="רענון">↻</button><button class="text-button" id="sign-out-button">יציאה</button></div>
+      </header>
+
+      <section id="auth-view" class="auth-wrap hidden">
+        <div class="auth-card">
+          <div class="brand-mark large">ש</div>
+          <h2>כניסה למערכת</h2>
+          <p>התחבר כדי לצפות ולדווח על שעות העבודה שלך.</p>
+          <form id="sign-in-form">
+            <label for="email">כתובת אימייל</label><input id="email" name="email" type="email" autocomplete="username" required placeholder="name@example.com">
+            <label for="password">סיסמה</label><input id="password" name="password" type="password" autocomplete="current-password" required placeholder="••••••••">
+            <button class="primary-button full-width" type="submit">התחברות</button>
+          </form>
+          <p class="form-message" id="auth-message" role="status"></p>
+        </div>
+      </section>
+
+      <section id="app-view">
+        <section class="view active" id="view-dashboard">
+          <div class="welcome-row"><div><h2>שלום, <span id="welcome-name">ברוך הבא</span></h2><p>זה הסיכום שלך להיום.</p></div><div class="date-chip" id="date-chip"></div></div>
+          <div class="stats-grid">
+            <article class="stat-card"><div class="stat-icon blue">◷</div><span>שעות היום</span><strong id="today-hours">—</strong><small id="today-state">עדיין לא דווח</small></article>
+            <article class="stat-card"><div class="stat-icon violet">▦</div><span>השבוע</span><strong id="week-hours">—</strong><small>סך שעות השבוע</small></article>
+            <article class="stat-card"><div class="stat-icon green">✓</div><span>החודש</span><strong id="month-hours">—</strong><small>סך שעות החודש</small></article>
+          </div>
+          <div class="dashboard-grid">
+            <article class="panel clock-panel">
+              <div class="panel-heading"><div><h3>שעון נוכחות</h3><p>ניהול יום העבודה שלך</p></div><span class="live-pill"><i></i> נוכחות</span></div>
+              <div class="clock-display" id="clock-display">--:--:--</div><p class="clock-date" id="clock-date"></p>
+              <div class="clock-actions"><button class="primary-button" id="clock-in-button">התחלת יום</button><button class="secondary-button hidden" id="clock-out-button">סיום יום</button><button class="secondary-button hidden" id="break-start-button">יציאה להפסקה</button><button class="secondary-button hidden" id="break-end-button">חזרה מהפסקה</button></div>
+              <p class="form-message" id="attendance-message" role="status"></p>
+            </article>
+            <article class="panel summary-panel"><div class="panel-heading"><div><h3>הדיווח האחרון</h3><p>עדכון נוכחות אחרון</p></div></div><div id="latest-entry" class="empty-state">אין עדיין דיווחים להצגה.</div></article>
+          </div>
+          <article class="panel recent-panel"><div class="panel-heading"><div><h3>דיווחים אחרונים</h3><p>היסטוריית שעות העבודה שלך</p></div><button class="text-button" data-go="attendance">לכל הדיווחים ←</button></div><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כניסה</th><th>יציאה</th><th>הפסקות</th><th>סה״כ</th><th>הערות</th></tr></thead><tbody id="recent-rows"><tr><td colspan="6" class="empty-state">טוען נתונים...</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-attendance">
+          <div class="section-toolbar"><div><h2>דיווחי שעות</h2><p>כל דיווחי הנוכחות שלך</p></div><input type="month" id="attendance-month" aria-label="בחירת חודש"></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כניסה</th><th>יציאה</th><th>הפסקות</th><th>סה״כ שעות</th><th>הערות</th></tr></thead><tbody id="attendance-rows"><tr><td colspan="6" class="empty-state">טוען נתונים...</td></tr></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-employees">
+          <div class="section-toolbar"><div><h2>עובדים</h2><p>רשימת העובדים במערכת</p></div></div>
+          <article class="panel"><div class="table-wrap"><table><thead><tr><th>שם העובד</th><th>מחלקה</th><th>תפקיד</th><th>הצטרף בתאריך</th></tr></thead><tbody id="employee-rows"></tbody></table></div></article>
+        </section>
+
+        <section class="view" id="view-reports">
+          <div class="section-toolbar"><div><h2>דוחות</h2><p>סיכום שעות לפי תקופה</p></div><input type="month" id="report-month" aria-label="בחירת חודש לדוח"></div>
+          <article class="panel"><div class="panel-heading"><div><h3>סיכום עובדים</h3><p>שעות עבודה לפי עובד בחודש שנבחר</p></div><button class="secondary-button small" id="export-csv-button">ייצוא CSV</button></div><div class="table-wrap"><table><thead><tr><th>עובד</th><th>מחלקה</th><th>ימי עבודה</th><th>שעות</th></tr></thead><tbody id="report-rows"></tbody></table></div></article>
+        </section>
+      </section>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+</body>
+</html>
