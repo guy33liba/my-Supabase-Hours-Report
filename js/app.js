@@ -716,6 +716,7 @@ $("#employee-status-cancel").addEventListener("click", () => {
   $("#employee-status-dialog").close();
 });
 $("#employee-status-confirm").addEventListener("click", confirmEmployeeStatusChange);
+$("#employee-status-dialog").addEventListener("close", () => { pendingEmployeeStatus = null; });
 $("#employee-rows").addEventListener("click", (event) => {
   const editButton = event.target.closest("[data-employee-edit]");
   const toggleButton = event.target.closest("[data-employee-toggle]");
