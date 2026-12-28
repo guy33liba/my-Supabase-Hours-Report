@@ -976,3 +976,12 @@ dialog.employee-status-dialog::backdrop {
   .employee-status-actions { width: 100%; }
   .employee-status-actions button { flex: 1 1 120px; min-height: 44px; }
 }
+
+
+/* Employee self-service profile */
+.profile-panel { margin-top: 18px; }
+.profile-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.profile-form input:disabled { opacity: .72; cursor: not-allowed; }
+@media (max-width: 640px) {
+  .profile-form { grid-template-columns: 1fr; }
+}
