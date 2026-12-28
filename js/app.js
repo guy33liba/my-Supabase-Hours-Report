@@ -50,7 +50,7 @@ function updateProfile() {
   $("#welcome-name").textContent = name;
   $("#user-avatar").textContent = name.trim().charAt(0) || "ע";
   $("#user-role").textContent = manager ? "מנהל" : "עובד";
-  $(".manager-only").forEach((item) => item.classList.toggle("hidden", !manager));
+  document.querySelectorAll(".manager-only").forEach((item) => item.classList.toggle("hidden", !manager));
   $("#my-profile-form").elements.full_name.value = state.profile?.full_name || "";
   $("#profile-email").value = state.user?.email || "";
   $("#profile-role").value = manager ? "מנהל" : "עובד";
@@ -293,7 +293,7 @@ async function loadLeaveData() {
   $("#vacation-balance").textContent = Math.max(0, Number(state.leaveBalance.vacation_days) - approvedVacation).toLocaleString("he-IL");
   $("#sick-balance").textContent = Math.max(0, Number(state.leaveBalance.sick_days) - approvedSick).toLocaleString("he-IL");
   $("#leave-balance-editor").classList.toggle("hidden", !isManager);
-  $("#view-leave .manager-only").forEach((item) => item.classList.toggle("hidden", !isManager));
+  document.querySelectorAll("#view-leave .manager-only").forEach((item) => item.classList.toggle("hidden", !isManager));
   $("#leave-list-title").textContent = isManager ? "כל בקשות העובדים" : "הבקשות שלי";
   if (isManager) {
     if (!state.employees.length) await loadEmployees();
