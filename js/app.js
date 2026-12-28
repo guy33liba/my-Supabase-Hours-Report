@@ -50,14 +50,24 @@ function updateProfile() {
   $("#welcome-name").textContent = name;
   $("#user-avatar").textContent = name.trim().charAt(0) || "ע";
   $("#user-role").textContent = manager ? "מנהל" : "עובד";
-  $$(".manager-only").forEach((item) => item.classList.toggle("hidden", !manager));
+  $(".manager-only").forEach((item) => item.classList.toggle("hidden", !manager));
+  $("#my-profile-form").elements.full_name.value = state.profile?.full_name || "";
+  $("#profile-email").value = state.user?.email || "";
+  $("#profile-role").value = manager ? "מנהל" : "עובד";
 }
 
 function switchView(view) {
+  const managerOnlyViews = ["employees", "reports"];
+  if (managerOnlyViews.includes(view) && state.profile?.role !== "manager") {
+    view = "dashboard";
+    notify("העמוד הזה זמין למנהלים בלבד.");
+  }
+  const allowedViews = ["dashboard", "attendance", "leave", "profile", "employees", "reports"];
+  if (!allowedViews.includes(view)) view = "dashboard";
   state.currentView = view;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
   $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-  const titles = { dashboard: "סקירה כללית", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", leave: "חופשות ומחלות" };
+  const titles = { dashboard: state.profile?.role === "manager" ? "סקירה כללית" : "הדיווח שלי", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", leave: "חופשות ומחלות", profile: "הפרופיל שלי" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
   if (view === "attendance") {
     renderAttendance();
@@ -66,6 +76,7 @@ function switchView(view) {
   if (view === "employees") loadEmployees();
   if (view === "reports") loadReports();
   if (view === "leave") loadLeaveData();
+  if (view === "profile") renderMyProfile();
 }
 function renderClock() {
   const now = new Date();
@@ -666,6 +677,64 @@ async function signInWithPasskey() {
     setBusy(button, false, originalLabel);
   }
 }
+function renderMyProfile() {
+  const form = $("#my-profile-form");
+  if (!form || !state.profile) return;
+  form.elements.full_name.value = state.profile.full_name || "";
+  form.elements.department.value = state.profile.department || "";
+  $("#profile-email").value = state.user?.email || "";
+  $("#profile-role").value = state.profile.role === "manager" ? "מנהל" : "עובד";
+}
+
+async function saveMyProfile(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  const fullName = values.full_name.trim();
+  if (fullName.length < 2) return setMessage("#my-profile-message", "יש להזין שם מלא.");
+  setBusy(button, true, "שומר...");
+  setMessage("#my-profile-message");
+  try {
+    const { data, error } = await supabase.from("profiles")
+      .update({ full_name: fullName, department: values.department.trim() || null })
+      .eq("id", state.user.id)
+      .select()
+      .single();
+    if (error) throw error;
+    state.profile = { ...state.profile, ...data };
+    updateProfile();
+    setMessage("#my-profile-message", "הפרטים עודכנו בהצלחה.");
+  } catch (error) {
+    setMessage("#my-profile-message", error.message || "לא ניתן לעדכן את הפרטים.");
+  } finally {
+    setBusy(button, false, label);
+  }
+}
+
+async function changeMyPassword(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  if (values.password.length < 8) return setMessage("#my-password-message", "הסיסמה חייבת להכיל לפחות 8 תווים.");
+  if (values.password !== values.password_confirm) return setMessage("#my-password-message", "הסיסמאות אינן תואמות.");
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  setBusy(button, true, "מעדכן...");
+  setMessage("#my-password-message");
+  try {
+    const { error } = await supabase.auth.updateUser({ password: values.password });
+    if (error) throw error;
+    form.reset();
+    setMessage("#my-password-message", "הסיסמה עודכנה בהצלחה.");
+  } catch (error) {
+    setMessage("#my-password-message", error.message || "לא ניתן לעדכן סיסמה.");
+  } finally {
+    setBusy(button, false, label);
+  }
+}
+
 async function initializeSession(session) {
   if (!session?.user) {
     state.user = null; state.profile = null;
@@ -709,6 +778,8 @@ $("#email-otp-back").addEventListener("click", () => {
 $("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
 $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
+$("#my-profile-form").addEventListener("submit", saveMyProfile);
+$("#my-password-form").addEventListener("submit", changeMyPassword);
 $("#employee-edit-form").addEventListener("submit", saveEmployeeChanges);
 $("#employee-edit-cancel").addEventListener("click", () => $("#employee-edit-dialog").close());
 $("#employee-status-cancel").addEventListener("click", () => {
