@@ -59,7 +59,10 @@ function switchView(view) {
   $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   const titles = { dashboard: "סקירה כללית", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", leave: "חופשות ומחלות" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
-  if (view === "attendance") renderAttendance();
+  if (view === "attendance") {
+    renderAttendance();
+    if (state.profile?.role === "manager") void loadManualAttendanceEmployees();
+  }
   if (view === "employees") loadEmployees();
   if (view === "reports") loadReports();
   if (view === "leave") loadLeaveData();
@@ -164,6 +167,67 @@ async function loadAttendance() {
 function renderAttendance() {
   const month = $("#attendance-month").value || monthValue();
   renderRows("#attendance-rows", state.attendance.filter((row) => row.clock_in.startsWith(month)));
+}
+
+async function loadManualAttendanceEmployees() {
+  const panel = $("#manual-attendance-panel");
+  const select = $("#manual-attendance-employee");
+  if (state.profile?.role !== "manager") {
+    panel.classList.add("hidden");
+    return;
+  }
+  panel.classList.remove("hidden");
+  if (!state.employees.length) await loadEmployees();
+  const employees = state.employees.filter((employee) => employee.role !== "manager");
+  select.innerHTML = employees.map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name || employee.id)}</option>`).join("");
+  select.disabled = employees.length === 0;
+  if (!employees.length) setMessage("#manual-attendance-message", "לא נמצאו עובדים לבחירה.");
+}
+
+async function saveManualAttendance(event) {
+  event.preventDefault();
+  if (state.profile?.role !== "manager") return setMessage("#manual-attendance-message", "רק מנהל יכול להוסיף דיווח ידני.");
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  const start = new Date(`${values.work_date}T${values.clock_in}`);
+  const end = new Date(`${values.work_date}T${values.clock_out}`);
+  const breakMinutes = Number(values.break_minutes);
+  if (!values.employee_id) return setMessage("#manual-attendance-message", "בחר עובד.");
+  if (!Number.isFinite(start.getTime()) || !Number.isFinite(end.getTime()) || end <= start) {
+    return setMessage("#manual-attendance-message", "שעת היציאה חייבת להיות מאוחרת משעת הכניסה באותו יום.");
+  }
+  if (!Number.isInteger(breakMinutes) || breakMinutes < 0 || breakMinutes * 60000 >= end - start) {
+    return setMessage("#manual-attendance-message", "משך ההפסקה חייב להיות מספר דקות קטן ממשך המשמרת.");
+  }
+  const breaks = breakMinutes ? [{
+    start: new Date(start.getTime() + 60000).toISOString(),
+    end: new Date(start.getTime() + 60000 + breakMinutes * 60000).toISOString()
+  }] : [];
+  setBusy(button, true, "שומר דיווח...");
+  setMessage("#manual-attendance-message");
+  try {
+    const { error } = await supabase.from("attendance").insert({
+      employee_id: values.employee_id,
+      clock_in: start.toISOString(),
+      clock_out: end.toISOString(),
+      breaks,
+      on_break: false,
+      notes: values.notes.trim() ? `דיווח ידני: ${values.notes.trim()}` : "דיווח ידני"
+    });
+    if (error) throw error;
+    form.reset();
+    form.elements.break_minutes.value = "0";
+    setMessage("#manual-attendance-message", "הדיווח הידני נשמר בהצלחה.");
+    await loadAttendance();
+    renderAttendance();
+    notify("נוסף דיווח שעות ידני.");
+  } catch (error) {
+    setMessage("#manual-attendance-message", error.message || "לא ניתן לשמור את הדיווח.");
+  } finally {
+    setBusy(button, false, label);
+  }
 }
 async function createEmployee(event) {
   event.preventDefault();
@@ -544,6 +608,7 @@ $("#email-otp-back").addEventListener("click", () => {
 $("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
 $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
+$("#manual-attendance-form").addEventListener("submit", saveManualAttendance);
 $("#leave-request-form").addEventListener("submit", submitLeaveRequest);
 $("#leave-balance-form").addEventListener("submit", saveLeaveBalance);
 $("#leave-request-rows").addEventListener("click", reviewLeaveRequest);
