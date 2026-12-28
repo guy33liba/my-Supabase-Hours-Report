@@ -147,6 +147,10 @@ function renderDashboard() {
 async function loadProfile() {
   const { data, error } = await supabase.from("profiles").select("*").eq("id", state.user.id).maybeSingle();
   if (error) throw error;
+  if (data?.is_active === false) {
+    await supabase.auth.signOut();
+    throw new Error("החשבון הושבת. פנה למנהל המערכת.");
+  }
   state.profile = data;
   if (!data) {
     const suggestedName = state.user.user_metadata?.full_name || state.user.email?.split("@")[0] || "משתמש";
@@ -365,21 +369,86 @@ async function reviewLeaveRequest(event) {
 function renderEmployeeRows() {
   const query = $("#employee-search").value.trim().toLocaleLowerCase("he");
   const filtered = state.employees.filter((employee) =>
-    [employee.full_name, employee.department].some((value) => String(value || "").toLocaleLowerCase("he").includes(query))
+    [employee.full_name, employee.department, employee.email].some((value) => String(value || "").toLocaleLowerCase("he").includes(query))
   );
   $("#employee-rows").innerHTML = filtered.map((employee) => `<tr>
     <td><span class="employee-name-cell"><span class="employee-avatar">${escapeHtml((employee.full_name || "?").trim().charAt(0))}</span>${escapeHtml(employee.full_name || "—")}</span></td>
     <td>${escapeHtml(employee.department || "—")}</td>
     <td><span class="role-pill ${employee.role === "manager" ? "manager" : ""}">${employee.role === "manager" ? "מנהל" : "עובד"}</span></td>
+    <td><span class="employee-status ${employee.is_active === false ? "inactive" : "active"}">${employee.is_active === false ? "מושבת" : "פעיל"}</span></td>
     <td>${formatDate(employee.created_at?.slice(0, 10))}</td>
-  </tr>`).join("") || '<tr><td colspan="4" class="empty-state">לא נמצאו עובדים מתאימים.</td></tr>';
+    <td><div class="employee-actions"><button class="secondary-button small" type="button" data-employee-edit="${employee.id}" ${employee.role === "manager" ? "disabled" : ""}>עריכה</button><button class="text-button employee-toggle-button" type="button" data-employee-toggle="${employee.id}" data-active="${employee.is_active !== false}" ${employee.role === "manager" ? "disabled" : ""}>${employee.is_active === false ? "הפעלה" : "השבתה"}</button></div></td>
+  </tr>`).join("") || '<tr><td colspan="6" class="empty-state">לא נמצאו עובדים מתאימים.</td></tr>';
 }
 async function loadEmployees() {
   if (state.profile?.role !== "manager") return;
-  const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at").order("full_name");
+  const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at, is_active").order("full_name");
   if (error) return notify(error.message);
   state.employees = data || [];
   renderEmployeeRows();
+}
+function openEmployeeEditor(employee) {
+  const form = $("#employee-edit-form");
+  form.elements.employee_id.value = employee.id;
+  form.elements.full_name.value = employee.full_name || "";
+  form.elements.email.value = employee.email || "";
+  form.elements.department.value = employee.department || "";
+  form.elements.password.value = "";
+  setMessage("#employee-edit-message");
+  $("#employee-edit-dialog").showModal();
+}
+async function saveEmployeeChanges(event) {
+  event.preventDefault();
+  const form = event.currentTarget;
+  const values = Object.fromEntries(new FormData(form).entries());
+  const button = form.querySelector('button[type="submit"]');
+  const label = button.textContent;
+  setBusy(button, true, "שומר...");
+  setMessage("#employee-edit-message");
+  try {
+    const { data, error } = await supabase.functions.invoke("manage-employee", { body: { action: "update", ...values } });
+    if (error) {
+      let details = data?.error;
+      if (!details && error.context instanceof Response) {
+        try { details = (await error.context.clone().json())?.error; } catch { details = ""; }
+      }
+      throw new Error(details || error.message || "לא ניתן לעדכן עובד.");
+    }
+    if (data?.error) throw new Error(data.error);
+    $("#employee-edit-dialog").close();
+    await loadEmployees();
+    notify("פרטי העובד עודכנו.");
+  } catch (error) {
+    setMessage("#employee-edit-message", error.message || "לא ניתן לעדכן עובד.");
+  } finally {
+    setBusy(button, false, label);
+  }
+}
+async function toggleEmployeeStatus(button) {
+  const employee = state.employees.find((item) => item.id === button.dataset.employeeToggle);
+  if (!employee || employee.role === "manager") return;
+  const activate = employee.is_active === false;
+  const action = activate ? "activate" : "deactivate";
+  const prompt = activate ? "להפעיל מחדש את העובד?" : "להשבית את העובד? הוא לא יוכל להיכנס, והיסטוריית השעות תישמר.";
+  if (!window.confirm(prompt)) return;
+  const label = button.textContent;
+  setBusy(button, true, "מעדכן...");
+  try {
+    const { data, error } = await supabase.functions.invoke("manage-employee", { body: { action, employee_id: employee.id } });
+    if (error) {
+      let details = data?.error;
+      if (!details && error.context instanceof Response) {
+        try { details = (await error.context.clone().json())?.error; } catch { details = ""; }
+      }
+      throw new Error(details || error.message || "לא ניתן לעדכן את העובד.");
+    }
+    if (data?.error) throw new Error(data.error);
+    await loadEmployees();
+    notify(activate ? "העובד הופעל מחדש." : "העובד הושבת. הנתונים נשמרו.");
+  } catch (error) {
+    notify(error.message || "לא ניתן לעדכן את העובד.");
+    setBusy(button, false, label);
+  }
 }
 async function loadReports() {
   if (state.profile?.role !== "manager") return;
@@ -619,6 +688,17 @@ $("#email-otp-back").addEventListener("click", () => {
 $("#passkey-sign-in-button").addEventListener("click", signInWithPasskey);
 $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
+$("#employee-edit-form").addEventListener("submit", saveEmployeeChanges);
+$("#employee-edit-cancel").addEventListener("click", () => $("#employee-edit-dialog").close());
+$("#employee-rows").addEventListener("click", (event) => {
+  const editButton = event.target.closest("[data-employee-edit]");
+  const toggleButton = event.target.closest("[data-employee-toggle]");
+  if (editButton) {
+    const employee = state.employees.find((item) => item.id === editButton.dataset.employeeEdit);
+    if (employee) openEmployeeEditor(employee);
+  }
+  if (toggleButton) void toggleEmployeeStatus(toggleButton);
+});
 $("#manual-attendance-form").addEventListener("submit", saveManualAttendance);
 $("#leave-request-form").addEventListener("submit", submitLeaveRequest);
 $("#leave-balance-form").addEventListener("submit", saveLeaveBalance);
