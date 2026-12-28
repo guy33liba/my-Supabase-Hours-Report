@@ -182,7 +182,7 @@ async function loadManualAttendanceEmployees() {
   }
   panel.classList.remove("hidden");
   if (!state.employees.length) await loadEmployees();
-  const employees = state.employees.filter((employee) => employee.role !== "manager");
+  const employees = state.employees.filter((employee) => employee.role !== "manager" && employee.is_active !== false);
   select.innerHTML = employees.map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name || employee.id)}</option>`).join("");
   select.disabled = employees.length === 0;
   if (!employees.length) setMessage("#manual-attendance-message", "לא נמצאו עובדים לבחירה.");
@@ -286,7 +286,7 @@ async function loadLeaveData() {
   $("#leave-list-title").textContent = isManager ? "כל בקשות העובדים" : "הבקשות שלי";
   if (isManager) {
     if (!state.employees.length) await loadEmployees();
-    $("#leave-employee-select").innerHTML = state.employees.filter((employee) => employee.role !== "manager").map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name)}</option>`).join("");
+    $("#leave-employee-select").innerHTML = state.employees.filter((employee) => employee.role !== "manager" && employee.is_active !== false).map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name)}</option>`).join("");
   }
   renderLeaveRequests();
 }
