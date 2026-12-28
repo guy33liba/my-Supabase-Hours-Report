@@ -27,6 +27,7 @@
         <button class="nav-link" data-view="attendance"><span>◷</span> דיווחי שעות</button>
         <button class="nav-link manager-only hidden" data-view="employees"><span>♙</span> עובדים</button>
         <button class="nav-link" data-view="leave"><span>▣</span> חופשות ומחלות</button>
+        <button class="nav-link" data-view="profile"><span>♙</span> הפרופיל שלי</button>
         <button class="nav-link manager-only hidden" data-view="reports"><span>▤</span> דוחות</button>
       </nav>
       <div class="sidebar-bottom"><span class="connection-dot"></span><span id="connection-status">מתחבר למסד הנתונים</span></div>
@@ -171,6 +172,30 @@
             <div class="table-wrap"><table><thead><tr><th>סוג</th><th>תקופה</th><th>ימים</th><th>סטטוס</th><th>הערה</th><th class="manager-only hidden">פעולות</th></tr></thead><tbody id="leave-request-rows"></tbody></table></div>
           </article>
           <p class="leave-disclaimer">היתרות מוזנות על ידי המנהל. חישוב צבירה אוטומטי וחישוב זכאות לפי דין יתווספו לאחר הגדרת תנאי ההעסקה של כל עובד.</p>
+        </section>
+
+        <section class="view" id="view-profile">
+          <div class="section-toolbar"><div><h2>הפרופיל שלי</h2><p>פרטי החשבון האישי שלך</p></div></div>
+          <article class="panel profile-panel">
+            <div class="panel-heading"><div><h3>פרטים אישיים</h3><p>עדכון השם והמחלקה שלך</p></div></div>
+            <form id="my-profile-form" class="employee-form profile-form">
+              <label>שם מלא<input name="full_name" type="text" minlength="2" maxlength="100" required></label>
+              <label>כתובת אימייל<input id="profile-email" type="email" disabled></label>
+              <label>מחלקה<input name="department" type="text" maxlength="100"></label>
+              <label>תפקיד<input id="profile-role" type="text" disabled></label>
+              <button class="primary-button" type="submit">שמירת פרטים</button>
+            </form>
+            <p class="form-message" id="my-profile-message" role="status"></p>
+          </article>
+          <article class="panel profile-panel">
+            <div class="panel-heading"><div><h3>שינוי סיסמה</h3><p>בחר סיסמה חדשה לחשבון שלך</p></div></div>
+            <form id="my-password-form" class="employee-form profile-form">
+              <label>סיסמה חדשה<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="לפחות 8 תווים"></label>
+              <label>אימות סיסמה<input name="password_confirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="הקלד שוב את הסיסמה"></label>
+              <button class="secondary-button" type="submit">עדכון סיסמה</button>
+            </form>
+            <p class="form-message" id="my-password-message" role="status"></p>
+          </article>
         </section>
 
         <section class="view" id="view-reports">
