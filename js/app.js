@@ -1,6 +1,6 @@
 import { supabase } from "./supabase.js";
 
-const state = { user: null, profile: null, attendance: [], activeShift: null, employees: [], leaveRequests: [], leaveBalance: null, currentView: "dashboard" };
+const state = { user: null, profile: null, attendance: [], activeShift: null, employees: [], leaveUsage: [], leaveBalance: null, currentView: "dashboard" };
 const $ = (selector) => document.querySelector(selector);
 const $$ = (selector) => [...document.querySelectorAll(selector)];
 const dateOptions = { day: "numeric", month: "long", year: "numeric" };
@@ -280,64 +280,55 @@ async function createEmployee(event) {
 }
 async function loadLeaveData() {
   const isManager = state.profile?.role === "manager";
-  const [{ data: requests, error: requestError }, { data: balance, error: balanceError }] = await Promise.all([
-    supabase.from("leave_requests").select("*").order("created_at", { ascending: false }),
-    supabase.from("employee_leave_balances").select("*").eq("employee_id", state.user.id).maybeSingle()
+  const [{ data: balance, error: balanceError }, { data: usage, error: usageError }] = await Promise.all([
+    supabase.from("employee_leave_balances").select("*").eq("employee_id", state.user.id).maybeSingle(),
+    supabase.from("employee_leave_usage").select("*").order("usage_month", { ascending: false })
   ]);
-  if (requestError) return notify(requestError.message);
   if (balanceError) return notify(balanceError.message);
-  state.leaveRequests = requests || [];
+  if (usageError) return notify(usageError.message);
   state.leaveBalance = balance || { vacation_days: 0, sick_days: 0 };
-  const approvedVacation = state.leaveRequests.filter((request) => request.employee_id === state.user.id && request.leave_type === "vacation" && request.status === "approved").reduce((sum, request) => sum + Number(request.requested_days), 0);
-  const approvedSick = state.leaveRequests.filter((request) => request.employee_id === state.user.id && request.leave_type === "sick" && request.status === "approved").reduce((sum, request) => sum + Number(request.requested_days), 0);
-  $("#vacation-balance").textContent = Math.max(0, Number(state.leaveBalance.vacation_days) - approvedVacation).toLocaleString("he-IL");
-  $("#sick-balance").textContent = Math.max(0, Number(state.leaveBalance.sick_days) - approvedSick).toLocaleString("he-IL");
+  state.leaveUsage = usage || [];
+  $("#vacation-balance").textContent = Number(state.leaveBalance.vacation_days || 0).toLocaleString("he-IL");
+  $("#sick-balance").textContent = Number(state.leaveBalance.sick_days || 0).toLocaleString("he-IL");
   $("#leave-balance-editor").classList.toggle("hidden", !isManager);
   document.querySelectorAll("#view-leave .manager-only").forEach((item) => item.classList.toggle("hidden", !isManager));
-  $("#leave-list-title").textContent = isManager ? "כל בקשות העובדים" : "הבקשות שלי";
   if (isManager) {
     if (!state.employees.length) await loadEmployees();
     $("#leave-employee-select").innerHTML = state.employees.filter((employee) => employee.role !== "manager" && employee.is_active !== false).map((employee) => `<option value="${employee.id}">${escapeHtml(employee.full_name)}</option>`).join("");
+    const employeeById = new Map(state.employees.map((employee) => [employee.id, employee]));
+    $("#leave-usage-rows").innerHTML = state.leaveUsage.map((item) => {
+      const employee = employeeById.get(item.employee_id);
+      return `<tr><td>${escapeHtml(employee?.full_name || "עובד")}</td><td>${formatDate(item.usage_month)}</td><td>${Number(item.vacation_days)}</td><td>${Number(item.sick_days)}</td></tr>`;
+    }).join("") || '<tr><td colspan="4" class="empty-state">אין דיווחים עדיין.</td></tr>';
   }
-  renderLeaveRequests();
+  const selectedMonth = $("#leave-usage-month").value || monthValue();
+  const existing = state.leaveUsage.find((item) => item.usage_month === selectedMonth + "-01");
+  $("#leave-usage-form").elements.vacation_days.value = existing?.vacation_days ?? 0;
+  $("#leave-usage-form").elements.sick_days.value = existing?.sick_days ?? 0;
 }
-function renderLeaveRequests() {
-  const isManager = state.profile?.role === "manager";
-  const rows = state.leaveRequests.map((request) => {
-    const status = { pending: "ממתין לאישור", approved: "אושר", rejected: "נדחה" }[request.status] || request.status;
-    const type = request.leave_type === "vacation" ? "חופשה" : "מחלה";
-    const actions = isManager && request.status === "pending" ? `<button class="text-button leave-action" data-id="${request.id}" data-status="approved">אישור</button><button class="text-button leave-action" data-id="${request.id}" data-status="rejected">דחייה</button>` : "—";
-    const employee = isManager ? state.employees.find((item) => item.id === request.employee_id)?.full_name || "עובד" : "";
-    return `<tr><td>${type}${employee ? `<small class="leave-employee-name">${escapeHtml(employee)}</small>` : ""}</td><td>${formatDate(request.start_date)} – ${formatDate(request.end_date)}</td><td>${Number(request.requested_days)}</td><td><span class="leave-status ${request.status}">${status}</span></td><td>${escapeHtml(request.note || "—")}</td>${isManager ? `<td>${actions}</td>` : ""}</tr>`;
-  }).join("");
-  $("#leave-request-rows").innerHTML = rows || `<tr><td colspan="${isManager ? 6 : 5}" class="empty-state">אין בקשות להצגה.</td></tr>`;
-}
-async function submitLeaveRequest(event) {
+async function saveLeaveUsage(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form).entries());
-  if (values.end_date < values.start_date) return setMessage("#leave-form-message", "תאריך הסיום חייב להיות אחרי תאריך ההתחלה.");
   const button = form.querySelector('button[type="submit"]');
-  const label = button.textContent;
-  setBusy(button, true, "שולח בקשה...");
-  setMessage("#leave-form-message");
+  const originalLabel = button.textContent;
+  setBusy(button, true, "שומר...");
+  setMessage("#leave-usage-message");
   try {
-    const { error } = await supabase.from("leave_requests").insert({
+    const { error } = await supabase.from("employee_leave_usage").upsert({
       employee_id: state.user.id,
-      leave_type: values.leave_type,
-      start_date: values.start_date,
-      end_date: values.end_date,
-      requested_days: Number(values.requested_days),
-      note: values.note.trim() || null
-    });
+      usage_month: values.usage_month + "-01",
+      vacation_days: Number(values.vacation_days),
+      sick_days: Number(values.sick_days),
+      updated_at: new Date().toISOString()
+    }, { onConflict: "employee_id,usage_month" });
     if (error) throw error;
-    form.reset();
-    setMessage("#leave-form-message", "הבקשה נשלחה למנהל.");
+    setMessage("#leave-usage-message", "הדיווח נשמר בהצלחה.");
     await loadLeaveData();
   } catch (error) {
-    setMessage("#leave-form-message", error.message || "לא ניתן לשלוח בקשה.");
+    setMessage("#leave-usage-message", error.message || "לא ניתן לשמור את הדיווח.");
   } finally {
-    setBusy(button, false, label);
+    setBusy(button, false, originalLabel);
   }
 }
 async function saveLeaveBalance(event) {
@@ -364,19 +355,6 @@ async function saveLeaveBalance(event) {
     setBusy(button, false, label);
   }
 }
-async function reviewLeaveRequest(event) {
-  const button = event.target.closest(".leave-action");
-  if (!button) return;
-  const { error } = await supabase.from("leave_requests").update({
-    status: button.dataset.status,
-    reviewed_by: state.user.id,
-    reviewed_at: new Date().toISOString()
-  }).eq("id", button.dataset.id).eq("status", "pending");
-  if (error) return notify(error.message);
-  await loadLeaveData();
-  notify(button.dataset.status === "approved" ? "הבקשה אושרה." : "הבקשה נדחתה.");
-}
-
 function renderEmployeeRows() {
   const query = $("#employee-search").value.trim().toLocaleLowerCase("he");
   const filtered = state.employees.filter((employee) =>
@@ -759,94 +737,40 @@ async function exportMyAttendance() {
   setBusy(button, true, "מכין קובץ...");
   try {
     const XLSX = window.XLSX;
-    if (!XLSX) throw new Error("רכיב יצירת קובצי Excel לא נטען. רענן את העמוד ונסה שוב.");
-
+    if (!XLSX) throw new Error("רכיב יצירת Excel לא נטען. רענן את העמוד ונסה שוב.");
     const month = $("#attendance-month").value || monthValue();
-    const monthStart = `${month}-01`;
-    const [year, monthNumber] = month.split("-").map(Number);
-    const monthEnd = localDateKey(new Date(year, monthNumber, 0));
-
-    const [{ data: requests, error: requestError }, { data: balance, error: balanceError }] = await Promise.all([
-      supabase.from("leave_requests")
-        .select("leave_type, start_date, end_date, requested_days, status, note")
-        .eq("employee_id", state.user.id)
-        .order("start_date", { ascending: false }),
-      supabase.from("employee_leave_balances")
-        .select("vacation_days, sick_days")
-        .eq("employee_id", state.user.id)
-        .maybeSingle()
+    const [{ data: usage, error: usageError }, { data: balance, error: balanceError }] = await Promise.all([
+      supabase.from("employee_leave_usage").select("usage_month, vacation_days, sick_days").eq("employee_id", state.user.id).eq("usage_month", month + "-01").maybeSingle(),
+      supabase.from("employee_leave_balances").select("vacation_days, sick_days").eq("employee_id", state.user.id).maybeSingle()
     ]);
-    if (requestError) throw requestError;
+    if (usageError) throw usageError;
     if (balanceError) throw balanceError;
-
     const attendanceRecords = state.attendance.filter((row) => row.clock_in?.startsWith(month));
-    const leaveRequests = requests || [];
-    const approved = leaveRequests.filter((request) => request.status === "approved");
-    const approvedVacation = approved
-      .filter((request) => request.leave_type === "vacation")
-      .reduce((sum, request) => sum + Number(request.requested_days || 0), 0);
-    const approvedSick = approved
-      .filter((request) => request.leave_type === "sick")
-      .reduce((sum, request) => sum + Number(request.requested_days || 0), 0);
-    const vacationEntitlement = Number(balance?.vacation_days || 0);
-    const sickEntitlement = Number(balance?.sick_days || 0);
-
-    if (!attendanceRecords.length && !leaveRequests.length && !balance) {
-      notify("אין דיווחי שעות או נתוני חופשה ומחלה לייצוא.");
-      return;
-    }
-
-    const statusLabels = { pending: "ממתין לאישור", approved: "אושר", rejected: "נדחה" };
-    const createLeaveRows = (type) => {
-      const rows = leaveRequests
-        .filter((request) => request.leave_type === type &&
-          request.start_date <= monthEnd && request.end_date >= monthStart)
-        .map((request) => [
-          request.start_date || "",
-          request.end_date || "",
-          Number(request.requested_days || 0),
-          statusLabels[request.status] || request.status || "",
-          request.note || ""
-        ]);
-      return [
-        ["מתאריך", "עד תאריך", "מספר ימים", "סטטוס", "הערה"],
-        ...(rows.length ? rows : [["אין בקשות בתקופה שנבחרה", "", "", "", ""]])
-      ];
-    };
-
+    const vacationUsed = Number(usage?.vacation_days || 0);
+    const sickUsed = Number(usage?.sick_days || 0);
     const workbook = XLSX.utils.book_new();
     const addSheet = (name, rows, widths) => {
       const sheet = XLSX.utils.aoa_to_sheet(rows);
       sheet["!cols"] = widths.map((wch) => ({ wch }));
       XLSX.utils.book_append_sheet(workbook, sheet, name);
     };
-
     const attendanceRows = [
       ["תאריך", "שעת כניסה", "שעת יציאה", "משך הפסקות", "סה״כ שעות", "הערות"],
-      ...attendanceRecords.map((row) => [
-        formatDate(row.clock_in.slice(0, 10)),
-        formatTime(row.clock_in),
-        formatTime(row.clock_out),
-        durationText(breakDuration(row.breaks)),
-        durationText(netHours(row)),
-        row.notes || ""
-      ])
+      ...attendanceRecords.map((row) => [formatDate(row.clock_in.slice(0, 10)), formatTime(row.clock_in), formatTime(row.clock_out), durationText(breakDuration(row.breaks)), durationText(netHours(row)), row.notes || ""])
     ];
     addSheet("דיווחי שעות", attendanceRows, [18, 14, 14, 16, 16, 36]);
-
-    addSheet("יתרות חופשה ומחלה", [
-      ["סוג", "מכסה", "ימים שאושרו", "יתרה זמינה"],
-      ["חופשה", vacationEntitlement, approvedVacation, Math.max(0, vacationEntitlement - approvedVacation)],
-      ["מחלה", sickEntitlement, approvedSick, Math.max(0, sickEntitlement - approvedSick)]
-    ], [20, 16, 18, 18]);
-
-    addSheet("ימי חופשה", createLeaveRows("vacation"), [16, 16, 14, 20, 36]);
-    addSheet("ימי מחלה", createLeaveRows("sick"), [16, 16, 14, 20, 36]);
-
+    addSheet("חופשה ומחלה", [
+      ["חודש", "ימי חופשה שנוצלו", "ימי מחלה שנוצלו", "מכסת חופשה", "מכסת מחלה"],
+      [month, vacationUsed, sickUsed, Number(balance?.vacation_days || 0), Number(balance?.sick_days || 0)]
+    ], [16, 22, 22, 18, 18]);
+    if (!attendanceRecords.length && !usage && !balance) {
+      notify("אין נתונים לייצוא בחודש שנבחר.");
+      return;
+    }
     XLSX.writeFile(workbook, `דוח-אישי-${month}.xlsx`, { compression: true });
-    notify("קובץ Excel אישי עם שעות, חופשות ומחלות הורד בהצלחה.");
+    notify("קובץ Excel אישי עם דיווחי שעות, חופשה ומחלה הורד.");
   } catch (error) {
-    console.error("Personal attendance and leave export failed:", error);
+    console.error("Personal attendance export failed:", error);
     notify(error.message || "לא ניתן לייצא את הדוח האישי.");
   } finally {
     setBusy(button, false, originalLabel);
@@ -1013,9 +937,9 @@ $("#employee-rows").addEventListener("click", (event) => {
   if (toggleButton) void toggleEmployeeStatus(toggleButton);
 });
 $("#manual-attendance-form").addEventListener("submit", saveManualAttendance);
-$("#leave-request-form").addEventListener("submit", submitLeaveRequest);
+$("#leave-usage-form").addEventListener("submit", saveLeaveUsage);
 $("#leave-balance-form").addEventListener("submit", saveLeaveBalance);
-$("#leave-request-rows").addEventListener("click", reviewLeaveRequest);
+
 $("#sign-out-button").addEventListener("click", async () => { const { error } = await supabase.auth.signOut(); if (error) notify(`שגיאה ביציאה: ${error.message}`); });
 $("#clock-in-button").addEventListener("click", () => runAction("in"));
 $("#clock-out-button").addEventListener("click", () => runAction("out"));
@@ -1023,6 +947,12 @@ $("#break-start-button").addEventListener("click", () => runAction("breakStart")
 $("#break-end-button").addEventListener("click", () => runAction("breakEnd"));
 $("#refresh-button").addEventListener("click", async () => { if (!state.user) return; try { await loadAttendance(); notify("הנתונים עודכנו."); } catch (error) { notify(`שגיאה ברענון: ${error.message}`); } });
 $("#attendance-month").value = monthValue();
+$("#leave-usage-month").value = monthValue();
+$("#leave-usage-month").addEventListener("change", () => {
+  const selected = state.leaveUsage.find((item) => item.usage_month === $("#leave-usage-month").value + "-01");
+  $("#leave-usage-form").elements.vacation_days.value = selected?.vacation_days ?? 0;
+  $("#leave-usage-form").elements.sick_days.value = selected?.sick_days ?? 0;
+});
 $("#report-month").value = monthValue();
 $("#attendance-month").addEventListener("change", renderAttendance);
 $("#employee-search").addEventListener("input", renderEmployeeRows);
