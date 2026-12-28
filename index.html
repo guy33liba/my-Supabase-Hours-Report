@@ -94,6 +94,19 @@
 
         <section class="view" id="view-attendance">
           <div class="section-toolbar"><div><h2>דיווחי שעות</h2><p>כל דיווחי הנוכחות שלך</p></div><input type="month" id="attendance-month" aria-label="בחירת חודש"></div>
+          <article class="panel manager-only hidden" id="manual-attendance-panel">
+            <div class="panel-heading"><div><h3>הוספת דיווח שעות ידני</h3><p>השלמת דיווח שנשכח או תיקון שעות לעובד</p></div></div>
+            <form id="manual-attendance-form" class="manual-attendance-form">
+              <label>עובד<select name="employee_id" id="manual-attendance-employee" required></select></label>
+              <label>תאריך עבודה<input name="work_date" type="date" required></label>
+              <label>שעת כניסה<input name="clock_in" type="time" required></label>
+              <label>שעת יציאה<input name="clock_out" type="time" required></label>
+              <label>הפסקה בדקות<input name="break_minutes" type="number" min="0" step="1" value="0" required></label>
+              <label class="manual-attendance-note">הערה<textarea name="notes" rows="2" maxlength="500" placeholder="למשל: העובד שכח להחתים"></textarea></label>
+              <button class="primary-button" type="submit">שמירת דיווח ידני</button>
+            </form>
+            <p class="form-message" id="manual-attendance-message" role="status"></p>
+          </article>
           <article class="panel"><div class="table-wrap"><table><thead><tr><th>תאריך</th><th>כניסה</th><th>יציאה</th><th>הפסקות</th><th>סה״כ שעות</th><th>הערות</th></tr></thead><tbody id="attendance-rows"><tr><td colspan="6" class="empty-state">טוען נתונים...</td></tr></tbody></table></div></article>
         </section>
 
