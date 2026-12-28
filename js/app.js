@@ -382,7 +382,7 @@ function renderEmployeeRows() {
 }
 async function loadEmployees() {
   if (state.profile?.role !== "manager") return;
-  const { data, error } = await supabase.from("profiles").select("id, full_name, department, role, created_at, is_active").order("full_name");
+  const { data, error } = await supabase.from("profiles").select("id, full_name, email, department, role, created_at, is_active").order("full_name");
   if (error) return notify(error.message);
   state.employees = data || [];
   renderEmployeeRows();
