@@ -781,7 +781,7 @@ function exportCsv() {
 
   const escapeCell = (value) => {
     const text = String(value ?? "");
-    const safeText = /^[=+@\\-]/.test(text) ? `'${text}` : text;
+    const safeText = /^[=+@-]/.test(text) ? `'${text}` : text;
     return `"${safeText.replace(/"/g, '""')}"`;
   };
   const content = "\\uFEFF" + csvRows
