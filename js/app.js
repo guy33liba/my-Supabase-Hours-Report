@@ -240,7 +240,18 @@ async function createEmployee(event) {
   setMessage("#employee-form-message");
   try {
     const { data, error } = await supabase.functions.invoke("create-employee", { body: values });
-    if (error) throw error;
+    if (error) {
+      let details = data?.error;
+      if (!details && error.context instanceof Response) {
+        try {
+          const responseBody = await error.context.clone().json();
+          details = responseBody?.error;
+        } catch {
+          details = "";
+        }
+      }
+      throw new Error(details || error.message || "לא ניתן ליצור עובד.");
+    }
     if (data?.error) throw new Error(data.error);
     form.reset();
     setMessage("#employee-form-message", data?.message || "העובד נוצר בהצלחה.");
