@@ -990,3 +990,23 @@ dialog.employee-status-dialog::backdrop {
 .view .section-toolbar h2 {
   display: none;
 }
+
+
+.attendance-toolbar-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.attendance-toolbar-actions input {
+  min-width: 170px;
+}
+@media (max-width: 520px) {
+  .attendance-toolbar-actions {
+    width: 100%;
+    flex-wrap: wrap;
+  }
+  .attendance-toolbar-actions input,
+  .attendance-toolbar-actions button {
+    flex: 1 1 150px;
+  }
+}
