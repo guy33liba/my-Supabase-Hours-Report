@@ -424,15 +424,33 @@ async function saveEmployeeChanges(event) {
     setBusy(button, false, label);
   }
 }
-async function toggleEmployeeStatus(button) {
+let pendingEmployeeStatus = null;
+
+function toggleEmployeeStatus(button) {
   const employee = state.employees.find((item) => item.id === button.dataset.employeeToggle);
   if (!employee || employee.role === "manager") return;
   const activate = employee.is_active === false;
+  pendingEmployeeStatus = { button, employee, activate };
+  $("#employee-status-title").textContent = activate ? "הפעלת עובד" : "השבתת עובד";
+  $("#employee-status-description").textContent = activate
+    ? "העובד יוכל להתחבר למערכת ולדווח שעות מחדש."
+    : "העובד לא יוכל להתחבר למערכת. היסטוריית השעות והנתונים שלו יישמרו.";
+  $("#employee-status-confirm").textContent = activate ? "הפעלת עובד" : "השבתת עובד";
+  $("#employee-status-confirm").classList.toggle("danger-button", !activate);
+  $("#employee-status-confirm").classList.toggle("primary-button", activate);
+  $("#employee-status-dialog").showModal();
+}
+
+async function confirmEmployeeStatusChange() {
+  if (!pendingEmployeeStatus) return;
+  const { button, employee, activate } = pendingEmployeeStatus;
+  pendingEmployeeStatus = null;
+  $("#employee-status-dialog").close();
   const action = activate ? "activate" : "deactivate";
-  const prompt = activate ? "להפעיל מחדש את העובד?" : "להשבית את העובד? הוא לא יוכל להיכנס, והיסטוריית השעות תישמר.";
-  if (!window.confirm(prompt)) return;
   const label = button.textContent;
+  const confirmButton = $("#employee-status-confirm");
   setBusy(button, true, "מעדכן...");
+  setBusy(confirmButton, true, "מעדכן...");
   try {
     const { data, error } = await supabase.functions.invoke("manage-employee", { body: { action, employee_id: employee.id } });
     if (error) {
@@ -447,9 +465,12 @@ async function toggleEmployeeStatus(button) {
     notify(activate ? "העובד הופעל מחדש." : "העובד הושבת. הנתונים נשמרו.");
   } catch (error) {
     notify(error.message || "לא ניתן לעדכן את העובד.");
+  } finally {
     setBusy(button, false, label);
+    setBusy(confirmButton, false, activate ? "הפעלת עובד" : "השבתת עובד");
   }
 }
+
 async function loadReports() {
   if (state.profile?.role !== "manager") return;
   const month = $("#report-month").value || monthValue();
@@ -690,6 +711,11 @@ $("#passkey-register-button").addEventListener("click", registerPasskey);
 $("#create-employee-form").addEventListener("submit", createEmployee);
 $("#employee-edit-form").addEventListener("submit", saveEmployeeChanges);
 $("#employee-edit-cancel").addEventListener("click", () => $("#employee-edit-dialog").close());
+$("#employee-status-cancel").addEventListener("click", () => {
+  pendingEmployeeStatus = null;
+  $("#employee-status-dialog").close();
+});
+$("#employee-status-confirm").addEventListener("click", confirmEmployeeStatusChange);
 $("#employee-rows").addEventListener("click", (event) => {
   const editButton = event.target.closest("[data-employee-edit]");
   const toggleButton = event.target.closest("[data-employee-toggle]");
