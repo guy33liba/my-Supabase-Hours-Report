@@ -125,6 +125,17 @@
           </article>
           <article class="panel"><div class="table-wrap"><table><thead><tr><th>שם העובד</th><th>מחלקה</th><th>תפקיד</th><th>סטטוס</th><th>הצטרף בתאריך</th><th>פעולות</th></tr></thead><tbody id="employee-rows"></tbody></table></div></article>
           <dialog class="employee-dialog" id="employee-edit-dialog" aria-labelledby="employee-edit-title"><form id="employee-edit-form"><div class="panel-heading"><div><h3 id="employee-edit-title">עריכת עובד</h3><p>עדכון פרטים ופרטי התחברות</p></div></div><input type="hidden" name="employee_id"><label>שם מלא<input name="full_name" type="text" minlength="2" maxlength="100" required></label><label>אימייל<input name="email" type="email" required></label><label>מחלקה<input name="department" type="text" maxlength="100"></label><label>סיסמה חדשה (לא חובה)<input name="password" type="password" minlength="6" maxlength="72" autocomplete="new-password" placeholder="השאר ריק ללא שינוי"></label><p class="form-message" id="employee-edit-message" role="status"></p><div class="employee-dialog-actions"><button class="secondary-button" id="employee-edit-cancel" type="button">ביטול</button><button class="primary-button" type="submit">שמירת שינויים</button></div></form></dialog>
+<dialog class="employee-status-dialog" id="employee-status-dialog" aria-labelledby="employee-status-title">
+  <div class="employee-status-content">
+    <span class="employee-status-icon" aria-hidden="true">!</span>
+    <h3 id="employee-status-title">השבתת עובד</h3>
+    <p id="employee-status-description">העובד לא יוכל להתחבר למערכת. היסטוריית השעות והנתונים שלו יישמרו.</p>
+    <div class="employee-status-actions">
+      <button class="secondary-button" id="employee-status-cancel" type="button">ביטול</button>
+      <button class="danger-button" id="employee-status-confirm" type="button">השבתת עובד</button>
+    </div>
+  </div>
+</dialog>
         </section>
 
         <section class="view" id="view-leave">
