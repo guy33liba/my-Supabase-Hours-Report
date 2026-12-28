@@ -985,3 +985,8 @@ dialog.employee-status-dialog::backdrop {
 @media (max-width: 640px) {
   .profile-form { grid-template-columns: 1fr; }
 }
+
+/* Keep a single page title on the attendance screen */
+#view-attendance .section-toolbar h2 {
+  display: none;
+}
