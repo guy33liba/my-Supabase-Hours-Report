@@ -310,6 +310,12 @@ async function saveLeaveUsage(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form).entries());
+  const vacationDays = Number(values.vacation_days);
+  const sickDays = Number(values.sick_days);
+  if (!Number.isInteger(vacationDays) || !Number.isInteger(sickDays) || vacationDays < 0 || sickDays < 0) {
+    setMessage("#leave-usage-message", "יש להזין מספר ימים שלם בלבד (0, 1, 2, 3...).");
+    return;
+  }
   const button = form.querySelector('button[type="submit"]');
   const originalLabel = button.textContent;
   setBusy(button, true, "שומר...");
@@ -318,8 +324,8 @@ async function saveLeaveUsage(event) {
     const { error } = await supabase.from("employee_leave_usage").upsert({
       employee_id: state.user.id,
       usage_month: values.usage_month + "-01",
-      vacation_days: Number(values.vacation_days),
-      sick_days: Number(values.sick_days),
+      vacation_days: vacationDays,
+      sick_days: sickDays,
       updated_at: new Date().toISOString()
     }, { onConflict: "employee_id,usage_month" });
     if (error) throw error;
