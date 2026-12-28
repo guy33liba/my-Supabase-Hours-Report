@@ -762,15 +762,68 @@ async function exportMyAttendance() {
     if (!XLSX) throw new Error("רכיב יצירת קובצי Excel לא נטען. רענן את העמוד ונסה שוב.");
 
     const month = $("#attendance-month").value || monthValue();
-    const records = state.attendance.filter((row) => row.clock_in?.startsWith(month));
-    if (!records.length) {
-      notify("אין דיווחי נוכחות לייצוא בחודש שנבחר.");
+    const monthStart = `${month}-01`;
+    const [year, monthNumber] = month.split("-").map(Number);
+    const monthEnd = localDateKey(new Date(year, monthNumber, 0));
+
+    const [{ data: requests, error: requestError }, { data: balance, error: balanceError }] = await Promise.all([
+      supabase.from("leave_requests")
+        .select("leave_type, start_date, end_date, requested_days, status, note")
+        .eq("employee_id", state.user.id)
+        .order("start_date", { ascending: false }),
+      supabase.from("employee_leave_balances")
+        .select("vacation_days, sick_days")
+        .eq("employee_id", state.user.id)
+        .maybeSingle()
+    ]);
+    if (requestError) throw requestError;
+    if (balanceError) throw balanceError;
+
+    const attendanceRecords = state.attendance.filter((row) => row.clock_in?.startsWith(month));
+    const leaveRequests = requests || [];
+    const approved = leaveRequests.filter((request) => request.status === "approved");
+    const approvedVacation = approved
+      .filter((request) => request.leave_type === "vacation")
+      .reduce((sum, request) => sum + Number(request.requested_days || 0), 0);
+    const approvedSick = approved
+      .filter((request) => request.leave_type === "sick")
+      .reduce((sum, request) => sum + Number(request.requested_days || 0), 0);
+    const vacationEntitlement = Number(balance?.vacation_days || 0);
+    const sickEntitlement = Number(balance?.sick_days || 0);
+
+    if (!attendanceRecords.length && !leaveRequests.length && !balance) {
+      notify("אין דיווחי שעות או נתוני חופשה ומחלה לייצוא.");
       return;
     }
 
-    const rows = [
+    const statusLabels = { pending: "ממתין לאישור", approved: "אושר", rejected: "נדחה" };
+    const createLeaveRows = (type) => {
+      const rows = leaveRequests
+        .filter((request) => request.leave_type === type &&
+          request.start_date <= monthEnd && request.end_date >= monthStart)
+        .map((request) => [
+          request.start_date || "",
+          request.end_date || "",
+          Number(request.requested_days || 0),
+          statusLabels[request.status] || request.status || "",
+          request.note || ""
+        ]);
+      return [
+        ["מתאריך", "עד תאריך", "מספר ימים", "סטטוס", "הערה"],
+        ...(rows.length ? rows : [["אין בקשות בתקופה שנבחרה", "", "", "", ""]])
+      ];
+    };
+
+    const workbook = XLSX.utils.book_new();
+    const addSheet = (name, rows, widths) => {
+      const sheet = XLSX.utils.aoa_to_sheet(rows);
+      sheet["!cols"] = widths.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(workbook, sheet, name);
+    };
+
+    const attendanceRows = [
       ["תאריך", "שעת כניסה", "שעת יציאה", "משך הפסקות", "סה״כ שעות", "הערות"],
-      ...records.map((row) => [
+      ...attendanceRecords.map((row) => [
         formatDate(row.clock_in.slice(0, 10)),
         formatTime(row.clock_in),
         formatTime(row.clock_out),
@@ -779,15 +832,22 @@ async function exportMyAttendance() {
         row.notes || ""
       ])
     ];
-    const sheet = XLSX.utils.aoa_to_sheet(rows);
-    sheet["!cols"] = [18, 14, 14, 16, 16, 36].map((wch) => ({ wch }));
-    const workbook = XLSX.utils.book_new();
-    XLSX.utils.book_append_sheet(workbook, sheet, "הנוכחות שלי");
-    XLSX.writeFile(workbook, `דיווחי-הנוכחות-שלי-${month}.xlsx`, { compression: true });
-    notify("דוח הנוכחות האישי הורד בהצלחה.");
+    addSheet("דיווחי שעות", attendanceRows, [18, 14, 14, 16, 16, 36]);
+
+    addSheet("יתרות חופשה ומחלה", [
+      ["סוג", "מכסה", "ימים שאושרו", "יתרה זמינה"],
+      ["חופשה", vacationEntitlement, approvedVacation, Math.max(0, vacationEntitlement - approvedVacation)],
+      ["מחלה", sickEntitlement, approvedSick, Math.max(0, sickEntitlement - approvedSick)]
+    ], [20, 16, 18, 18]);
+
+    addSheet("ימי חופשה", createLeaveRows("vacation"), [16, 16, 14, 20, 36]);
+    addSheet("ימי מחלה", createLeaveRows("sick"), [16, 16, 14, 20, 36]);
+
+    XLSX.writeFile(workbook, `דוח-אישי-${month}.xlsx`, { compression: true });
+    notify("קובץ Excel אישי עם שעות, חופשות ומחלות הורד בהצלחה.");
   } catch (error) {
-    console.error("Personal attendance export failed:", error);
-    notify(error.message || "לא ניתן לייצא את דוח הנוכחות.");
+    console.error("Personal attendance and leave export failed:", error);
+    notify(error.message || "לא ניתן לייצא את הדוח האישי.");
   } finally {
     setBusy(button, false, originalLabel);
   }
