@@ -784,9 +784,9 @@ function exportCsv() {
     const safeText = /^[=+@-]/.test(text) ? `'${text}` : text;
     return `"${safeText.replace(/"/g, '""')}"`;
   };
-  const content = "\\uFEFF" + csvRows
+  const content = "\uFEFF" + csvRows
     .map((row) => row.map(escapeCell).join(";"))
-    .join("\\r\\n");
+    .join("\r\n");
   const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
   const url = URL.createObjectURL(blob);
   const link = document.createElement("a");
