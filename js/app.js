@@ -754,15 +754,50 @@ async function initializeSession(session) {
   }
 }
 function exportCsv() {
-  const rows = state.reportRows || [];
-  const csv = [["עובד", "מחלקה", "ימי עבודה", "שעות"], ...rows.map((row) => [row.name, row.department, row.days, durationText(row.hours)])];
-  const content = "\uFEFF" + csv.map((row) => row.map((cell) => `"${String(cell ?? "").replace(/"/g, '""')}"`).join(",")).join("\r\n");
-  const url = URL.createObjectURL(new Blob([content], { type: "text/csv;charset=utf-8" }));
-  const link = document.createElement("a");
-  link.href = url; link.download = `hours-report-${$("#report-month").value || monthValue()}.csv`; link.click();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-}
+  if (state.profile?.role !== "manager") {
+    notify("ייצוא דוחות זמין למנהלים בלבד.");
+    return;
+  }
 
+  const rows = state.reportRows || [];
+  if (!rows.length) {
+    notify("אין נתונים לייצוא בחודש שנבחר.");
+    return;
+  }
+
+  const month = $("#report-month").value || monthValue();
+  const totalDays = rows.reduce((sum, row) => sum + Number(row.days || 0), 0);
+  const totalHours = rows.reduce((sum, row) => sum + Number(row.hours || 0), 0);
+  const csvRows = [
+    ["עובד", "מחלקה", "ימי עבודה", "שעות"],
+    ...rows.map((row) => [
+      row.name || "",
+      row.department || "",
+      Number(row.days || 0),
+      Number(row.hours || 0).toFixed(2).replace(".", ",")
+    ]),
+    ["סה״כ", "", totalDays, totalHours.toFixed(2).replace(".", ",")]
+  ];
+
+  const escapeCell = (value) => {
+    const text = String(value ?? "");
+    const safeText = /^[=+@\\-]/.test(text) ? `'${text}` : text;
+    return `"${safeText.replace(/"/g, '""')}"`;
+  };
+  const content = "\\uFEFF" + csvRows
+    .map((row) => row.map(escapeCell).join(";"))
+    .join("\\r\\n");
+  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
+  const url = URL.createObjectURL(blob);
+  const link = document.createElement("a");
+  link.href = url;
+  link.download = `דוח-שעות-${month}.csv`;
+  document.body.appendChild(link);
+  link.click();
+  link.remove();
+  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+  notify("קובץ האקסל ירד בהצלחה. אפשר לפתוח אותו ב-Excel.");
+}
 $("#sign-in-form").addEventListener("submit", signIn);
 $("#email-otp-toggle").addEventListener("click", requestEmailOtp);
 $("#email-otp-form").addEventListener("submit", verifyEmailOtp);
