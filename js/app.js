@@ -179,9 +179,23 @@ async function loadAttendance() {
   renderDashboard();
   if (state.currentView === "attendance") renderAttendance();
 }
+function getAttendanceDateRange() {
+  return { from: $("#attendance-from-date").value, to: $("#attendance-to-date").value };
+}
+function filterAttendanceByDateRange(rows) {
+  const { from, to } = getAttendanceDateRange();
+  if (from && to && from > to) {
+    $("#attendance-filter-message").textContent = "תאריך ההתחלה חייב להיות לפני תאריך הסיום.";
+    return [];
+  }
+  $("#attendance-filter-message").textContent = "";
+  return rows.filter((row) => {
+    const date = row.clock_in?.slice(0, 10);
+    return date && (!from || date >= from) && (!to || date <= to);
+  });
+}
 function renderAttendance() {
-  const month = $("#attendance-month").value || monthValue();
-  renderRows("#attendance-rows", state.attendance.filter((row) => row.clock_in.startsWith(month)));
+  renderRows("#attendance-rows", filterAttendanceByDateRange(state.attendance));
 }
 
 async function loadManualAttendanceEmployees() {
@@ -746,20 +760,26 @@ async function initializeSession(session) {
 async function exportMyAttendance() {
   const button = $("#export-my-attendance-button");
   const originalLabel = button.textContent;
+  const { from, to } = getAttendanceDateRange();
+  if (from && to && from > to) {
+    $("#attendance-filter-message").textContent = "תאריך ההתחלה חייב להיות לפני תאריך הסיום.";
+    return;
+  }
   setBusy(button, true, "מכין קובץ...");
   try {
     const XLSX = window.XLSX;
     if (!XLSX) throw new Error("רכיב יצירת Excel לא נטען. רענן את העמוד ונסה שוב.");
-    const month = $("#attendance-month").value || monthValue();
+    const startMonth = from ? from.slice(0, 7) + "-01" : "0001-01-01";
+    const endMonth = to ? to.slice(0, 7) + "-01" : "9999-12-31";
     const [{ data: usage, error: usageError }, { data: balance, error: balanceError }] = await Promise.all([
-      supabase.from("employee_leave_usage").select("usage_month, vacation_days, sick_days").eq("employee_id", state.user.id).eq("usage_month", month + "-01").maybeSingle(),
+      supabase.from("employee_leave_usage").select("usage_month, vacation_days, sick_days").eq("employee_id", state.user.id).gte("usage_month", startMonth).lte("usage_month", endMonth),
       supabase.from("employee_leave_balances").select("vacation_days, sick_days").eq("employee_id", state.user.id).maybeSingle()
     ]);
     if (usageError) throw usageError;
     if (balanceError) throw balanceError;
-    const attendanceRecords = state.attendance.filter((row) => row.clock_in?.startsWith(month));
-    const vacationUsed = Number(usage?.vacation_days || 0);
-    const sickUsed = Number(usage?.sick_days || 0);
+    const attendanceRecords = filterAttendanceByDateRange(state.attendance);
+    const vacationUsed = (usage || []).reduce((sum, item) => sum + Number(item.vacation_days || 0), 0);
+    const sickUsed = (usage || []).reduce((sum, item) => sum + Number(item.sick_days || 0), 0);
     const workbook = XLSX.utils.book_new();
     const addSheet = (name, rows, widths) => {
       const sheet = XLSX.utils.aoa_to_sheet(rows);
@@ -772,15 +792,17 @@ async function exportMyAttendance() {
     ];
     addSheet("דיווחי שעות", attendanceRows, [18, 14, 14, 16, 16, 36]);
     addSheet("חופשה ומחלה", [
-      ["חודש", "ימי חופשה שנוצלו", "ימי מחלה שנוצלו", "מכסת חופשה", "מכסת מחלה"],
-      [month, vacationUsed, sickUsed, Number(balance?.vacation_days || 0), Number(balance?.sick_days || 0)]
-    ], [16, 22, 22, 18, 18]);
-    if (!attendanceRecords.length && !usage && !balance) {
-      notify("אין נתונים לייצוא בחודש שנבחר.");
+      ["סיכום חודשי בטווח", "ימי חופשה שנוצלו", "ימי מחלה שנוצלו", "מכסת חופשה", "מכסת מחלה"],
+      [`${from || "ללא הגבלה"} עד ${to || "ללא הגבלה"}`, vacationUsed, sickUsed, Number(balance?.vacation_days || 0), Number(balance?.sick_days || 0)],
+      ...((usage || []).map((item) => [item.usage_month.slice(0, 7), Number(item.vacation_days || 0), Number(item.sick_days || 0), "", ""]))
+    ], [24, 22, 22, 18, 18]);
+    if (!attendanceRecords.length && !(usage || []).length && !balance) {
+      notify("אין נתונים לייצוא בטווח התאריכים שנבחר.");
       return;
     }
-    XLSX.writeFile(workbook, `דוח-אישי-${month}.xlsx`, { compression: true });
-    notify("קובץ Excel אישי עם דיווחי שעות, חופשה ומחלה הורד.");
+    const rangeLabel = `${from || "התחלה"}-${to || "סוף"}`;
+    XLSX.writeFile(workbook, `דוח-אישי-${rangeLabel}.xlsx`, { compression: true });
+    notify("קובץ Excel אישי עם דיווחי שעות וחופשה ומחלה הורד.");
   } catch (error) {
     console.error("Personal attendance export failed:", error);
     notify(error.message || "לא ניתן לייצא את הדוח האישי.");
@@ -892,7 +914,8 @@ $("#clock-out-button").addEventListener("click", () => runAction("out"));
 $("#break-start-button").addEventListener("click", () => runAction("breakStart"));
 $("#break-end-button").addEventListener("click", () => runAction("breakEnd"));
 $("#refresh-button").addEventListener("click", async () => { if (!state.user) return; try { await loadAttendance(); notify("הנתונים עודכנו."); } catch (error) { notify(`שגיאה ברענון: ${error.message}`); } });
-$("#attendance-month").value = monthValue();
+$("#attendance-from-date").value = localDateKey(new Date(new Date().getFullYear(), new Date().getMonth(), 1));
+$("#attendance-to-date").value = today();
 $("#leave-usage-month").value = monthValue();
 $("#leave-usage-month").addEventListener("change", () => {
   const selected = state.leaveUsage.find((item) => item.usage_month === $("#leave-usage-month").value + "-01");
@@ -900,7 +923,8 @@ $("#leave-usage-month").addEventListener("change", () => {
   $("#leave-usage-form").elements.sick_days.value = selected?.sick_days ?? 0;
 });
 $("#report-month").value = monthValue();
-$("#attendance-month").addEventListener("change", renderAttendance);
+$("#attendance-from-date").addEventListener("change", renderAttendance);
+$("#attendance-to-date").addEventListener("change", renderAttendance);
 $("#employee-search").addEventListener("input", renderEmployeeRows);
 $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
