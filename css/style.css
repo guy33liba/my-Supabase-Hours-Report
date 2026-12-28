@@ -728,3 +728,79 @@ td { color: #302719; font-weight: 600; }
   .manual-attendance-note { grid-column: auto; }
   .manual-attendance-form button { width: 100%; }
 }
+
+/* Compact sign-in screen: fit the complete card without page scrolling. */
+body:not(.is-authenticated) .main-content {
+  min-height: 100svh;
+  padding: 10px 16px;
+}
+body:not(.is-authenticated) .auth-wrap {
+  min-height: 100svh;
+  padding: 8px;
+}
+body:not(.is-authenticated) .auth-card {
+  padding: 20px 26px;
+}
+body:not(.is-authenticated) .auth-card .brand-mark.large {
+  width: 44px;
+  height: 44px;
+  font-size: 22px;
+}
+body:not(.is-authenticated) .auth-card h2 {
+  margin: 10px 0 2px;
+  font-size: 19px;
+}
+body:not(.is-authenticated) .auth-card > p {
+  margin: 4px 0;
+  line-height: 1.45;
+}
+body:not(.is-authenticated) .auth-card form {
+  gap: 6px;
+  margin-top: 14px;
+}
+body:not(.is-authenticated) .auth-card label {
+  margin-top: 2px;
+}
+body:not(.is-authenticated) .auth-card input {
+  min-height: 40px;
+  padding: 8px 11px;
+}
+body:not(.is-authenticated) .auth-card .primary-button,
+body:not(.is-authenticated) .auth-card .secondary-button {
+  min-height: 39px;
+  padding-top: 7px;
+  padding-bottom: 7px;
+}
+body:not(.is-authenticated) .auth-card .primary-button {
+  margin-top: 5px;
+}
+body:not(.is-authenticated) .auth-card .passkey-login-button {
+  margin-top: 5px;
+}
+body:not(.is-authenticated) #auth-message {
+  margin-top: 5px;
+}
+@media (max-height: 760px) {
+  body:not(.is-authenticated) .auth-card {
+    padding: 16px 22px;
+  }
+  body:not(.is-authenticated) .auth-card form {
+    margin-top: 10px;
+  }
+  body:not(.is-authenticated) .auth-card .brand-mark.large {
+    width: 38px;
+    height: 38px;
+  }
+}
+@media (max-width: 720px) {
+  body:not(.is-authenticated) .main-content {
+    padding: 8px 12px;
+  }
+  body:not(.is-authenticated) .auth-wrap {
+    min-height: 100svh;
+    padding: 8px;
+  }
+  body:not(.is-authenticated) .auth-card {
+    padding: 18px 16px;
+  }
+}
