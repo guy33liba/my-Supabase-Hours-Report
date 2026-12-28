@@ -753,50 +753,130 @@ async function initializeSession(session) {
     setConnection(false, "שגיאת חיבור");
   }
 }
-function exportCsv() {
+async function exportCsv() {
   if (state.profile?.role !== "manager") {
     notify("ייצוא דוחות זמין למנהלים בלבד.");
     return;
   }
 
-  const rows = state.reportRows || [];
-  if (!rows.length) {
-    notify("אין נתונים לייצוא בחודש שנבחר.");
-    return;
+  const button = $("#export-csv-button");
+  const originalLabel = button.textContent;
+  setBusy(button, true, "מכין קובץ...");
+  try {
+    const XLSX = window.XLSX;
+    if (!XLSX) throw new Error("רכיב יצירת קובצי Excel לא נטען. רענן את העמוד ונסה שוב.");
+
+    const month = $("#report-month").value || monthValue();
+    const monthStart = `${month}-01`;
+    const [year, monthNumber] = month.split("-").map(Number);
+    const monthEnd = localDateKey(new Date(year, monthNumber, 0));
+
+    const [
+      { data: employees, error: employeeError },
+      { data: balances, error: balanceError },
+      { data: requests, error: requestError }
+    ] = await Promise.all([
+      supabase.from("profiles").select("id, full_name, department, role").neq("role", "manager").order("full_name"),
+      supabase.from("employee_leave_balances").select("employee_id, vacation_days, sick_days"),
+      supabase.from("leave_requests").select("employee_id, leave_type, start_date, end_date, requested_days, status, note").order("start_date")
+    ]);
+
+    if (employeeError) throw employeeError;
+    if (balanceError) throw balanceError;
+    if (requestError) throw requestError;
+
+    const employeeRows = employees || [];
+    const balanceRows = balances || [];
+    const requestRows = requests || [];
+    if (!employeeRows.length && !(state.reportRows || []).length) {
+      notify("אין נתונים לייצוא.");
+      return;
+    }
+
+    const employeeById = new Map(employeeRows.map((employee) => [employee.id, employee]));
+    const balanceById = new Map(balanceRows.map((balance) => [balance.employee_id, balance]));
+    const approvedById = new Map();
+
+    requestRows.filter((request) => request.status === "approved").forEach((request) => {
+      const totals = approvedById.get(request.employee_id) || { vacation: 0, sick: 0 };
+      if (request.leave_type === "vacation") totals.vacation += Number(request.requested_days || 0);
+      if (request.leave_type === "sick") totals.sick += Number(request.requested_days || 0);
+      approvedById.set(request.employee_id, totals);
+    });
+
+    const hoursRows = [
+      ["עובד", "מחלקה", "ימי עבודה", "שעות"],
+      ...(state.reportRows || []).map((row) => [
+        row.name || "",
+        row.department || "",
+        Number(row.days || 0),
+        Number(Number(row.hours || 0).toFixed(2))
+      ])
+    ];
+    const totalDays = (state.reportRows || []).reduce((sum, row) => sum + Number(row.days || 0), 0);
+    const totalHours = (state.reportRows || []).reduce((sum, row) => sum + Number(row.hours || 0), 0);
+    hoursRows.push(["סה״כ", "", totalDays, Number(totalHours.toFixed(2))]);
+
+    const leaveBalanceRows = [
+      ["עובד", "מחלקה", "מכסת חופשה", "חופשה שאושרה", "יתרת חופשה", "מכסת מחלה", "מחלה שאושרה", "יתרת מחלה"],
+      ...employeeRows.map((employee) => {
+        const balance = balanceById.get(employee.id) || {};
+        const approved = approvedById.get(employee.id) || { vacation: 0, sick: 0 };
+        const vacationTotal = Number(balance.vacation_days || 0);
+        const sickTotal = Number(balance.sick_days || 0);
+        return [
+          employee.full_name || "",
+          employee.department || "",
+          vacationTotal,
+          approved.vacation,
+          Math.max(0, vacationTotal - approved.vacation),
+          sickTotal,
+          approved.sick,
+          Math.max(0, sickTotal - approved.sick)
+        ];
+      })
+    ];
+
+    const statusLabels = { pending: "ממתין לאישור", approved: "אושר", rejected: "נדחה" };
+    const typeLabels = { vacation: "חופשה", sick: "מחלה" };
+    const monthlyRequests = requestRows.filter((request) =>
+      request.start_date <= monthEnd && request.end_date >= monthStart
+    );
+    const leaveRequestRows = [
+      ["עובד", "מחלקה", "סוג היעדרות", "מתאריך", "עד תאריך", "מספר ימים", "סטטוס", "הערה"],
+      ...monthlyRequests.map((request) => {
+        const employee = employeeById.get(request.employee_id);
+        return [
+          employee?.full_name || "עובד לא נמצא",
+          employee?.department || "",
+          typeLabels[request.leave_type] || request.leave_type || "",
+          request.start_date || "",
+          request.end_date || "",
+          Number(request.requested_days || 0),
+          statusLabels[request.status] || request.status || "",
+          request.note || ""
+        ];
+      })
+    ];
+
+    const workbook = XLSX.utils.book_new();
+    const addSheet = (name, data, widths) => {
+      const sheet = XLSX.utils.aoa_to_sheet(data);
+      sheet["!cols"] = widths.map((wch) => ({ wch }));
+      XLSX.utils.book_append_sheet(workbook, sheet, name);
+    };
+    addSheet("דוח שעות", hoursRows, [24, 20, 14, 14]);
+    addSheet("יתרות חופשה ומחלה", leaveBalanceRows, [24, 20, 14, 16, 14, 14, 14, 14]);
+    addSheet("בקשות היעדרות", leaveRequestRows, [24, 20, 16, 14, 14, 12, 18, 36]);
+
+    XLSX.writeFile(workbook, `דוח-נוכחות-חופשות-${month}.xlsx`, { compression: true });
+    notify("קובץ Excel הכולל שעות, חופשות ומחלות נוצר.");
+  } catch (error) {
+    console.error("Excel export failed:", error);
+    notify(error.message || "לא ניתן ליצור את קובץ האקסל.");
+  } finally {
+    setBusy(button, false, originalLabel);
   }
-
-  const month = $("#report-month").value || monthValue();
-  const totalDays = rows.reduce((sum, row) => sum + Number(row.days || 0), 0);
-  const totalHours = rows.reduce((sum, row) => sum + Number(row.hours || 0), 0);
-  const csvRows = [
-    ["עובד", "מחלקה", "ימי עבודה", "שעות"],
-    ...rows.map((row) => [
-      row.name || "",
-      row.department || "",
-      Number(row.days || 0),
-      Number(row.hours || 0).toFixed(2).replace(".", ",")
-    ]),
-    ["סה״כ", "", totalDays, totalHours.toFixed(2).replace(".", ",")]
-  ];
-
-  const escapeCell = (value) => {
-    const text = String(value ?? "");
-    const safeText = /^[=+@-]/.test(text) ? `'${text}` : text;
-    return `"${safeText.replace(/"/g, '""')}"`;
-  };
-  const content = "\uFEFF" + csvRows
-    .map((row) => row.map(escapeCell).join(";"))
-    .join("\r\n");
-  const blob = new Blob([content], { type: "text/csv;charset=utf-8;" });
-  const url = URL.createObjectURL(blob);
-  const link = document.createElement("a");
-  link.href = url;
-  link.download = `דוח-שעות-${month}.csv`;
-  document.body.appendChild(link);
-  link.click();
-  link.remove();
-  window.setTimeout(() => URL.revokeObjectURL(url), 1000);
-  notify("קובץ האקסל ירד בהצלחה. אפשר לפתוח אותו ב-Excel.");
 }
 $("#sign-in-form").addEventListener("submit", signIn);
 $("#email-otp-toggle").addEventListener("click", requestEmailOtp);
