@@ -753,6 +753,46 @@ async function initializeSession(session) {
     setConnection(false, "שגיאת חיבור");
   }
 }
+async function exportMyAttendance() {
+  const button = $("#export-my-attendance-button");
+  const originalLabel = button.textContent;
+  setBusy(button, true, "מכין קובץ...");
+  try {
+    const XLSX = window.XLSX;
+    if (!XLSX) throw new Error("רכיב יצירת קובצי Excel לא נטען. רענן את העמוד ונסה שוב.");
+
+    const month = $("#attendance-month").value || monthValue();
+    const records = state.attendance.filter((row) => row.clock_in?.startsWith(month));
+    if (!records.length) {
+      notify("אין דיווחי נוכחות לייצוא בחודש שנבחר.");
+      return;
+    }
+
+    const rows = [
+      ["תאריך", "שעת כניסה", "שעת יציאה", "משך הפסקות", "סה״כ שעות", "הערות"],
+      ...records.map((row) => [
+        formatDate(row.clock_in.slice(0, 10)),
+        formatTime(row.clock_in),
+        formatTime(row.clock_out),
+        durationText(breakDuration(row.breaks)),
+        durationText(netHours(row)),
+        row.notes || ""
+      ])
+    ];
+    const sheet = XLSX.utils.aoa_to_sheet(rows);
+    sheet["!cols"] = [18, 14, 14, 16, 16, 36].map((wch) => ({ wch }));
+    const workbook = XLSX.utils.book_new();
+    XLSX.utils.book_append_sheet(workbook, sheet, "הנוכחות שלי");
+    XLSX.writeFile(workbook, `דיווחי-הנוכחות-שלי-${month}.xlsx`, { compression: true });
+    notify("דוח הנוכחות האישי הורד בהצלחה.");
+  } catch (error) {
+    console.error("Personal attendance export failed:", error);
+    notify(error.message || "לא ניתן לייצא את דוח הנוכחות.");
+  } finally {
+    setBusy(button, false, originalLabel);
+  }
+}
+
 async function exportCsv() {
   if (state.profile?.role !== "manager") {
     notify("ייצוא דוחות זמין למנהלים בלבד.");
@@ -928,6 +968,7 @@ $("#attendance-month").addEventListener("change", renderAttendance);
 $("#employee-search").addEventListener("input", renderEmployeeRows);
 $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
+$("#export-my-attendance-button").addEventListener("click", exportMyAttendance);
 $$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
 renderClock();
