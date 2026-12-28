@@ -341,6 +341,12 @@ async function saveLeaveBalance(event) {
   event.preventDefault();
   const form = event.currentTarget;
   const values = Object.fromEntries(new FormData(form).entries());
+  const vacationDays = Number(values.vacation_days);
+  const sickDays = Number(values.sick_days);
+  if (!Number.isInteger(vacationDays) || !Number.isInteger(sickDays) || vacationDays < 0 || sickDays < 0) {
+    setMessage("#leave-balance-message", "יש להזין מכסה במספר ימים שלם בלבד.");
+    return;
+  }
   const button = form.querySelector('button[type="submit"]');
   const label = button.textContent;
   setBusy(button, true, "שומר...");
@@ -348,8 +354,8 @@ async function saveLeaveBalance(event) {
   try {
     const { error } = await supabase.from("employee_leave_balances").upsert({
       employee_id: values.employee_id,
-      vacation_days: Number(values.vacation_days),
-      sick_days: Number(values.sick_days),
+      vacation_days: vacationDays,
+      sick_days: sickDays,
       updated_at: new Date().toISOString()
     });
     if (error) throw error;
