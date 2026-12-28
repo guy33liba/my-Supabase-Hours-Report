@@ -95,7 +95,7 @@
         </section>
 
         <section class="view" id="view-attendance">
-          <div class="section-toolbar"><div><p>כל דיווחי הנוכחות שלך</p></div><div class="attendance-toolbar-actions"><input type="month" id="attendance-month" aria-label="בחירת חודש"><button class="secondary-button small" id="export-my-attendance-button" type="button">ייצוא לאקסל</button></div></div>
+          <div class="section-toolbar"><div><p>כל דיווחי הנוכחות שלך</p></div><div class="attendance-toolbar-actions"><label for="attendance-from-date">מתאריך</label><input type="date" id="attendance-from-date" aria-label="מתאריך"><label for="attendance-to-date">עד תאריך</label><input type="date" id="attendance-to-date" aria-label="עד תאריך"><button class="secondary-button small" id="export-my-attendance-button" type="button">ייצוא לאקסל</button></div><p class="form-message" id="attendance-filter-message" role="status"></p></div>
           <article class="panel manager-only hidden" id="manual-attendance-panel">
             <div class="panel-heading"><div><h3>הוספת דיווח שעות ידני</h3><p>השלמת דיווח שנשכח או תיקון שעות לעובד</p></div></div>
             <form id="manual-attendance-form" class="manual-attendance-form">
