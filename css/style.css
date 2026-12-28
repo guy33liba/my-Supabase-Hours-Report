@@ -986,7 +986,7 @@ dialog.employee-status-dialog::backdrop {
   .profile-form { grid-template-columns: 1fr; }
 }
 
-/* Keep a single page title on the attendance screen */
-#view-attendance .section-toolbar h2 {
+/* Use the global page title as the only page heading */
+.view .section-toolbar h2 {
   display: none;
 }
