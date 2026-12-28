@@ -822,3 +822,105 @@ body:not(.is-authenticated) #auth-message {
   .employee-actions { align-items: stretch; flex-direction: column; }
   .employee-dialog { padding: 18px; }
 }
+
+
+/* Employee editor dialog layout */
+dialog.employee-dialog {
+  box-sizing: border-box;
+  width: min(620px, calc(100vw - 32px));
+  max-width: 620px;
+  max-height: min(88vh, 760px);
+  margin: auto;
+  padding: 28px;
+  overflow-y: auto;
+  border: 1px solid #d8c79f;
+  border-radius: 18px;
+  outline: none;
+  background: #fffdf8;
+  color: #342b1d;
+  box-shadow: 0 22px 60px rgba(37, 28, 14, .24);
+}
+dialog.employee-dialog:focus,
+dialog.employee-dialog:focus-visible {
+  outline: none;
+}
+dialog.employee-dialog form#employee-edit-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-items: start;
+  gap: 16px 18px;
+  margin: 0;
+  text-align: right;
+}
+dialog.employee-dialog .panel-heading {
+  grid-column: 1 / -1;
+  margin-bottom: 2px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid #e8dfce;
+}
+dialog.employee-dialog label {
+  display: flex;
+  min-width: 0;
+  flex-direction: column;
+  gap: 7px;
+  margin: 0;
+  color: #665a45;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 1.4;
+}
+dialog.employee-dialog label input {
+  box-sizing: border-box;
+  display: block;
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  margin: 0;
+  padding: 10px 12px;
+  border: 1px solid #d8cdb8;
+  border-radius: 10px;
+  background: #fff;
+  color: #30291f;
+  font: inherit;
+}
+dialog.employee-dialog label input:focus {
+  border-color: #b58a3b;
+  outline: 2px solid rgba(181, 138, 59, .18);
+  outline-offset: 1px;
+}
+dialog.employee-dialog #employee-edit-message,
+dialog.employee-dialog .employee-dialog-actions {
+  grid-column: 1 / -1;
+}
+dialog.employee-dialog #employee-edit-message {
+  margin: 0;
+}
+dialog.employee-dialog .employee-dialog-actions {
+  display: flex;
+  justify-content: flex-start;
+  flex-wrap: wrap;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 8px;
+}
+@media (max-width: 620px) {
+  dialog.employee-dialog {
+    width: calc(100vw - 24px);
+    max-width: none;
+    max-height: 90vh;
+    padding: 20px 16px;
+  }
+  dialog.employee-dialog form#employee-edit-form {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 13px;
+  }
+  dialog.employee-dialog .panel-heading,
+  dialog.employee-dialog #employee-edit-message,
+  dialog.employee-dialog .employee-dialog-actions {
+    grid-column: 1;
+  }
+  dialog.employee-dialog .employee-dialog-actions button {
+    flex: 1 1 auto;
+    min-height: 44px;
+  }
+}
