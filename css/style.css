@@ -690,3 +690,41 @@ td { color: #302719; font-weight: 600; }
 .leave-employee-name{display:block;color:var(--text-muted,#777);font-size:.78rem;margin-top:4px}
 .leave-action{margin-inline-end:8px}
 @media(max-width:700px){.leave-balance-grid{grid-template-columns:1fr 1fr}.leave-form{grid-template-columns:1fr}.leave-form .leave-note{grid-column:auto}.leave-form button{width:100%}}
+
+
+/* Manual attendance entry for managers. */
+.manual-attendance-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  align-items: end;
+}
+.manual-attendance-form label {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  color: #514735;
+  font-size: 13px;
+  font-weight: 700;
+}
+.manual-attendance-form input,
+.manual-attendance-form select,
+.manual-attendance-form textarea {
+  width: 100%;
+  min-width: 0;
+  min-height: 44px;
+  padding: 10px 12px;
+  border: 1px solid #cbbd9f;
+  border-radius: 10px;
+  background: #fff;
+  color: #302719;
+  font: inherit;
+}
+.manual-attendance-form textarea { resize: vertical; }
+.manual-attendance-note { grid-column: 1 / -1; }
+.manual-attendance-form button { justify-self: start; min-height: 46px; }
+@media (max-width: 720px) {
+  .manual-attendance-form { grid-template-columns: 1fr; gap: 12px; }
+  .manual-attendance-note { grid-column: auto; }
+  .manual-attendance-form button { width: 100%; }
+}
