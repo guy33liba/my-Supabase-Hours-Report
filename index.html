@@ -150,8 +150,8 @@
     <div class="panel-heading"><div><h3>דיווח ימי חופשה ומחלה</h3><p>בחר חודש והזן כמה ימים ניצלת. אין צורך בבקשה או באישור.</p></div></div>
     <form id="leave-usage-form" class="leave-form">
       <label>חודש לדיווח<input name="usage_month" id="leave-usage-month" type="month" required></label>
-      <label>ימי חופשה שנוצלו<input name="vacation_days" type="number" min="0" step="0.5" value="0" required></label>
-      <label>ימי מחלה שנוצלו<input name="sick_days" type="number" min="0" step="0.5" value="0" required></label>
+      <label>ימי חופשה שנוצלו<input name="vacation_days" type="number" min="0" step="1" value="0" required></label>
+      <label>ימי מחלה שנוצלו<input name="sick_days" type="number" min="0" step="1" value="0" required></label>
       <button class="primary-button" type="submit">שמירת דיווח</button>
     </form>
     <p class="form-message" id="leave-usage-message" role="status"></p>
