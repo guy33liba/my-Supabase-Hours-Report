@@ -1321,3 +1321,61 @@ html[data-theme="dark"] .weekly-panel .weekly-bar {
 html[data-theme="dark"] .weekly-panel .weekly-day-label {
   color: #e3eaf3;
 }
+
+
+/* Readability: restrained typography scale */
+body {
+  font-size: 16px;
+}
+p,
+label,
+.panel-heading p,
+.welcome-row p,
+.profile-copy span,
+.clock-date {
+  font-size: 1rem;
+  line-height: 1.55;
+}
+h1 { font-size: clamp(1.8rem, 2.4vw, 2.25rem); }
+h2 { font-size: clamp(1.4rem, 1.8vw, 1.7rem); }
+h3 { font-size: 1.2rem; }
+button,
+input,
+select,
+textarea {
+  font-size: 1rem;
+}
+table th,
+table td {
+  font-size: 0.98rem;
+  line-height: 1.5;
+}
+.stat-card > span,
+.stat-card small,
+.weekly-day-label {
+  font-size: 0.9rem;
+}
+.stat-card strong {
+  font-size: clamp(1.9rem, 2.5vw, 2.25rem);
+}
+.weekly-day > strong,
+.chart-total,
+.date-chip {
+  font-size: 0.9rem;
+}
+@media (max-width: 760px) {
+  body { font-size: 15.5px; }
+  .nav-link { font-size: clamp(9px, 2.5vw, 11px); }
+  .stat-card > span,
+  .stat-card small,
+  .weekly-day-label { font-size: 0.84rem; }
+  table th,
+  table td { font-size: 0.92rem; }
+}
+@media (max-width: 420px) {
+  .nav-link { font-size: clamp(8.5px, 2.35vw, 10px); }
+  .stat-card { padding: 10px; }
+  .stat-card > span,
+  .stat-card small { font-size: 0.8rem; }
+  .clock-date { font-size: 0.9rem; }
+}
