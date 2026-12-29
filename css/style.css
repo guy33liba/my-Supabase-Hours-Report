@@ -1044,10 +1044,6 @@ html[data-theme="dark"] .auth-card {
   background: var(--surface-card);
   border-color: var(--border-soft);
 }
-  color: var(--text-main);
-  background: var(--surface-card);
-  border-color: var(--border-soft);
-}
 html[data-theme="dark"] h1,
 html[data-theme="dark"] .welcome-row h2,
 html[data-theme="dark"] .section-toolbar h2,
@@ -1064,8 +1060,6 @@ html[data-theme="dark"] label,
 html[data-theme="dark"] .profile-copy span,
 html[data-theme="dark"] .section-toolbar p,
 html[data-theme="dark"] .clock-date {
-  color: var(--text-muted);
-}
   color: var(--text-muted);
 }
 html[data-theme="dark"] input,
