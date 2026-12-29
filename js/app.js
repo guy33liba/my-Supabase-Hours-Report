@@ -870,6 +870,25 @@ async function exportCsv() {
     setBusy(button, false, originalLabel);
   }
 }
+function applyTheme(theme) {
+  const isDark = theme === "dark";
+  document.documentElement.dataset.theme = isDark ? "dark" : "light";
+  const button = $("#theme-toggle-button");
+  button.textContent = isDark ? "☀" : "☾";
+  button.setAttribute("aria-pressed", String(isDark));
+  button.setAttribute("aria-label", isDark ? "מעבר למצב בהיר" : "מעבר למצב כהה");
+  button.title = isDark ? "מעבר למצב בהיר" : "מעבר למצב כהה";
+}
+function toggleTheme() {
+  const nextTheme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  try { localStorage.setItem("hours-report-theme", nextTheme); } catch (error) { console.warn("Theme preference could not be saved:", error); }
+  applyTheme(nextTheme);
+}
+let savedTheme = "light";
+try { savedTheme = localStorage.getItem("hours-report-theme") || "light"; } catch (error) { console.warn("Theme preference could not be read:", error); }
+applyTheme(savedTheme === "dark" ? "dark" : "light");
+$("#theme-toggle-button").addEventListener("click", toggleTheme);
+
 $("#sign-in-form").addEventListener("submit", signIn);
 $("#email-otp-toggle").addEventListener("click", requestEmailOtp);
 $("#email-otp-form").addEventListener("submit", verifyEmailOtp);
