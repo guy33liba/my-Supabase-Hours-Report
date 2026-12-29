@@ -47,3 +47,56 @@ python -m http.server 8080
 ## בדיקות
 
 הקוד נכתב כשלד ראשוני. יש לבצע בדיקות end-to-end מול משתמשי Auth אמיתיים (עובד ומנהל), במיוחד תרחישי RLS, פתיחת וסגירת משמרת והפסקות, לפני שימוש תפעולי.
+
+
+## חיבור אינטרקום Hikvision לדיווח שעות
+
+החיבור משתמש בשירות מקומי במחשב שנמצא באותה רשת של האינטרקום. אין לפתוח את האינטרקום לאינטרנט.
+
+### רכיבים שהוגדרו
+- Edge Function בשם `hikvision-attendance` שמקבלת אירועים, מאמתת טוקן ומעדכנת את טבלת `attendance`.
+- טבלת `access_device_employee_map` למיפוי מספר העובד שבאינטרקום למשתמש באפליקציה.
+- טבלת `access_device_events` למניעת קליטה כפולה ולתיעוד אירועים.
+- סקריפט מקומי `hikvision-agent.py` שמאזין ל-ISAPI ושולח אירועים ל-Supabase.
+
+### התקנה במחשב Windows
+1. התקן Python 3 אם אינו מותקן.
+2. פתח PowerShell בתיקיית הפרויקט והריץ:
+   ```powershell
+   py -m pip install -r requirements-hikvision.txt
+   Copy-Item hikvision-agent.env.example hikvision-agent.env
+   notepad hikvision-agent.env
+   ```
+3. צור טוקן אקראי:
+   ```powershell
+   $token = [guid]::NewGuid().ToString("N") + [guid]::NewGuid().ToString("N")
+   $token
+   ```
+4. ב-Supabase Dashboard פתח Project Settings / Edge Functions / Secrets והוסף:
+   - Key: `HIKVISION_AGENT_TOKEN`
+   - Value: הטוקן שיצרת.
+5. הדבק את אותו טוקן בשדה `HIKVISION_AGENT_TOKEN` בקובץ המקומי `hikvision-agent.env`. מלא גם את סיסמת האינטרקום. אין להעלות את הקובץ ל-Git.
+6. הרץ:
+   ```powershell
+   py .\hikvision-agent.py
+   ```
+
+### מיפוי עובדים
+בפעם הראשונה שהסוכן יקבל אירוע לא ממופה, הוא ידפיס את `employee_no`. כדי לשייך אותו לעובד, פתח Supabase SQL Editor, מצא את מזהה העובד:
+```sql
+select id, full_name from public.profiles where role = 'employee' and is_active = true;
+``
+ואז הוסף מיפוי (החלף את הערכים):
+```sql
+insert into public.access_device_employee_map (employee_no, employee_id)
+values ('מספר_העובד_מהאינטרקום', 'UUID_של_העובד');
+``
+
+### כללי דיווח
+- `checkIn` פותח משמרת.
+- `checkOut` סוגר משמרת פתוחה.
+- `breakOut` ו-`breakIn` מנהלים הפסקה.
+- אירוע כפול מזוהה לפי מספר האירוע/חתימת התוכן ולא נרשם שוב.
+- אירוע ללא מיפוי או ללא `attendanceStatus` מתאים אינו משנה שעות.
+
+הסוכן חייב לפעול במחשב שנשאר דולק ומחובר לרשת המקומית. כדי לקבל דיווח אוטומטי לאורך היום, יש להשאירו פעיל או להגדיר הפעלה אוטומטית ב-Windows Task Scheduler. לפני הפעלה תפעולית יש לבצע אירוע כניסה ויציאה אמיתיים ולוודא שהם מופיעים בדוח השעות.
