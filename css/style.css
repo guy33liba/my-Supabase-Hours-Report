@@ -1044,12 +1044,28 @@ html[data-theme="dark"] .auth-card {
   background: var(--surface-card);
   border-color: var(--border-soft);
 }
+  color: var(--text-main);
+  background: var(--surface-card);
+  border-color: var(--border-soft);
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .welcome-row h2,
+html[data-theme="dark"] .section-toolbar h2,
+html[data-theme="dark"] .panel-heading h3,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .clock-display {
+  color: #f4f0e7;
+  text-shadow: none;
+}
 html[data-theme="dark"] .panel p,
 html[data-theme="dark"] .stat-card span,
 html[data-theme="dark"] .stat-card small,
 html[data-theme="dark"] label,
 html[data-theme="dark"] .profile-copy span,
-html[data-theme="dark"] .section-toolbar p {
+html[data-theme="dark"] .section-toolbar p,
+html[data-theme="dark"] .clock-date {
+  color: var(--text-muted);
+}
   color: var(--text-muted);
 }
 html[data-theme="dark"] input,
@@ -1073,9 +1089,29 @@ button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible
 }
 button, input, select, textarea { font: inherit; }
 @media (max-width: 760px) {
-  .main-content { width: 100%; margin: 0; padding: 16px 14px 88px; }
+  .main-content { width: 100%; margin: 0; padding: 16px 14px calc(112px + env(safe-area-inset-bottom)); }
   .topbar { gap: 10px; align-items: center; }
   .top-actions { gap: 7px; }
+  .main-nav {
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 3px;
+  }
+  .nav-link {
+    min-height: 58px;
+    padding-inline: 1px;
+    font-size: clamp(8px, 2.35vw, 10px);
+    overflow-wrap: anywhere;
+  }
+  .nav-link span { font-size: 16px; }
+  .passkey-panel {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    gap: 14px;
+  }
+  .passkey-copy { min-width: 0; }
+  .passkey-panel > button { max-width: 220px; }
+  .passkey-panel .form-message { grid-column: 1 / -1; }
   .welcome-row { align-items: flex-start; gap: 12px; flex-wrap: wrap; }
   .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
   .stat-card { min-width: 0; padding: 14px; }
@@ -1091,10 +1127,12 @@ button, input, select, textarea { font: inherit; }
   .attendance-toolbar-actions input, .attendance-toolbar-actions button { min-width: 0; width: 100%; }
 }
 @media (max-width: 420px) {
-  .stats-grid { grid-template-columns: 1fr 1fr; }
+  .passkey-panel { grid-template-columns: 1fr; }
+  .passkey-panel > button { width: 100%; max-width: none; }
+  .stats-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .stat-card { padding: 11px; }
   .stat-card span, .stat-card small { font-size: 11px; }
-  .clock-actions { grid-template-columns: 1fr; }
+  .clock-actions { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .main-content { padding-inline: 11px; }
 }
 @media (prefers-reduced-motion: reduce) {
