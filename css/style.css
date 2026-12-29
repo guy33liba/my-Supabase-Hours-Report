@@ -1049,9 +1049,28 @@ html[data-theme="dark"] .welcome-row h2,
 html[data-theme="dark"] .section-toolbar h2,
 html[data-theme="dark"] .panel-heading h3,
 html[data-theme="dark"] .stat-card strong,
-html[data-theme="dark"] .clock-display {
+html[data-theme="dark"] .clock-panel .clock-display,
+html[data-theme="dark"] .passkey-copy h3,
+html[data-theme="dark"] .eyebrow {
   color: #f4f0e7;
   text-shadow: none;
+}
+html[data-theme="dark"] .stat-card > span,
+html[data-theme="dark"] .stat-card small,
+html[data-theme="dark"] .clock-date,
+html[data-theme="dark"] .welcome-row p,
+html[data-theme="dark"] .passkey-copy p,
+html[data-theme="dark"] .panel-heading p {
+  color: #c4ccd7;
+}
+html[data-theme="dark"] .passkey-panel {
+  background: #202630;
+  border-color: #465263;
+}
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .clock-panel {
+  background: #202630;
+  border-color: #465263;
 }
 html[data-theme="dark"] .panel p,
 html[data-theme="dark"] .stat-card span,
