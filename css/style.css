@@ -1151,3 +1151,89 @@ button, input, select, textarea { font: inherit; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; }
 }
+
+
+/* High-contrast dark theme */
+html[data-theme="dark"] {
+  --surface-page: #10141b;
+  --surface-card: #252d39;
+  --surface-input: #171e28;
+  --text-main: #ffffff;
+  --text-muted: #d5dce6;
+  --border-soft: #647184;
+}
+html[data-theme="dark"] body {
+  color: #ffffff;
+  background-color: #10141b;
+}
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .passkey-panel,
+html[data-theme="dark"] .clock-panel {
+  color: #ffffff;
+  background-color: #252d39;
+  border-color: #647184;
+}
+html[data-theme="dark"] h1,
+html[data-theme="dark"] h2,
+html[data-theme="dark"] h3,
+html[data-theme="dark"] .panel-heading h3,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .clock-display,
+html[data-theme="dark"] .passkey-copy h3,
+html[data-theme="dark"] .eyebrow {
+  color: #ffffff;
+}
+html[data-theme="dark"] p,
+html[data-theme="dark"] label,
+html[data-theme="dark"] small,
+html[data-theme="dark"] .stat-card span,
+html[data-theme="dark"] .clock-date,
+html[data-theme="dark"] .welcome-row p,
+html[data-theme="dark"] .passkey-copy p,
+html[data-theme="dark"] .profile-copy span,
+html[data-theme="dark"] .panel-heading p {
+  color: #d5dce6;
+}
+html[data-theme="dark"] .nav-link {
+  color: #e5eaf1;
+}
+html[data-theme="dark"] .nav-link.active {
+  color: #ffe2a3;
+  background: #51452e;
+  border-color: #e5c477;
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] table {
+  color: #ffffff;
+  background-color: #171e28;
+  border-color: #647184;
+}
+html[data-theme="dark"] th {
+  color: #ffe2a3;
+  background-color: #354152;
+}
+html[data-theme="dark"] td {
+  color: #f4f6fa;
+  border-color: #647184;
+}
+html[data-theme="dark"] .text-button {
+  color: #ffe2a3;
+}
+html[data-theme="dark"] .date-chip {
+  color: #ffe2a3;
+  background: #3a4350;
+  border-color: #d6b66f;
+}
+html[data-theme="dark"] button:focus-visible,
+html[data-theme="dark"] a:focus-visible,
+html[data-theme="dark"] input:focus-visible,
+html[data-theme="dark"] select:focus-visible,
+html[data-theme="dark"] textarea:focus-visible {
+  outline-color: #ffe2a3;
+}
