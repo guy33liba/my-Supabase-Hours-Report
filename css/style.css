@@ -1237,3 +1237,31 @@ html[data-theme="dark"] select:focus-visible,
 html[data-theme="dark"] textarea:focus-visible {
   outline-color: #ffe2a3;
 }
+
+
+/* Dark table rows: consistent readable contrast */
+html[data-theme="dark"] .table-wrap table {
+  background-color: #171e28;
+  color: #ffffff;
+}
+html[data-theme="dark"] .table-wrap thead tr {
+  background-color: #354152;
+}
+html[data-theme="dark"] .table-wrap tbody tr,
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(even),
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(odd) {
+  background-color: #252d39;
+}
+html[data-theme="dark"] .table-wrap tbody tr:hover {
+  background-color: #354152;
+}
+html[data-theme="dark"] .table-wrap tbody td {
+  color: #ffffff;
+  background-color: transparent;
+  border-top-color: #647184;
+}
+html[data-theme="dark"] .table-wrap thead th {
+  color: #ffe2a3;
+  background-color: #354152;
+  border-bottom: 1px solid #8793a3;
+}
