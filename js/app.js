@@ -884,22 +884,41 @@ async function changeMyPassword(event) {
   }
 }
 
+let initializedSessionId = null;
+let initializingSessionId = null;
+
 async function initializeSession(session) {
-  if (!session?.user) {
-    state.user = null; state.profile = null;
+  const userId = session?.user?.id || null;
+  if (!userId) {
+    initializedSessionId = null;
+    initializingSessionId = null;
+    state.user = null;
+    state.profile = null;
     showAuth();
     setConnection(false, "לא מחובר");
     return;
   }
+
+  if (initializedSessionId === userId || initializingSessionId === userId) return;
+  initializingSessionId = userId;
   state.user = session.user;
+
   try {
     await loadProfile();
+    if (state.user?.id !== userId) return;
+    initializedSessionId = userId;
     showApp();
     setConnection(true, "מחובר למסד הנתונים");
-    await loadAttendance();
+    void loadAttendance().catch((error) => {
+      notify(`שגיאה בטעינת דיווחי השעות: ${error.message}`);
+    });
   } catch (error) {
-    showAuth(`שגיאה בטעינת המשתמש: ${error.message}`);
-    setConnection(false, "שגיאת חיבור");
+    if (state.user?.id === userId) {
+      showAuth(`שגיאה בטעינת המשתמש: ${error.message}`);
+      setConnection(false, "שגיאת חיבור");
+    }
+  } finally {
+    if (initializingSessionId === userId) initializingSessionId = null;
   }
 }
 async function exportMyAttendance() {
