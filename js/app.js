@@ -97,7 +97,16 @@ function renderShiftControls() {
   $("#clock-out-button").classList.toggle("hidden", !active || Boolean(active.on_break));
   $("#break-start-button").classList.toggle("hidden", !active || Boolean(active.on_break));
   $("#break-end-button").classList.toggle("hidden", !active || !active.on_break);
-  $("#today-state").textContent = !active ? "אין משמרת פעילה" : active.on_break ? "בהפסקה" : "משמרת פעילה";
+  const status = !active ? "idle" : active.on_break ? "break" : "working";
+  const statusLabel = !active ? "אין משמרת פעילה" : active.on_break ? "בהפסקה" : "משמרת פעילה";
+  $("#today-state").textContent = statusLabel;
+  const livePill = $(".live-pill");
+  if (livePill) {
+    livePill.classList.remove("status-idle", "status-working", "status-break");
+    livePill.classList.add(`status-${status}`);
+    livePill.innerHTML = `<i aria-hidden="true"></i>${statusLabel}`;
+    livePill.setAttribute("aria-label", statusLabel);
+  }
 }
 function removeContainedDuplicateShifts(rows) {
   const records = [...(rows || [])];
@@ -153,7 +162,9 @@ function renderWeeklyChart(records) {
     const value = durationText(day.hours);
     return `<div class="weekly-day" aria-label="${day.label}: ${value}">
       <strong>${day.hours ? value : "—"}</strong>
-      <div class="weekly-bar-track"><span class="weekly-bar" style="height:${height}%"></span></div>
+      <div class="weekly-bar-track" title="${day.label}: ${value} שעות">
+        <span class="weekly-bar" role="presentation" style="height:${height}%" title="${day.label}: ${value} שעות"></span>
+      </div>
       <span class="weekly-day-label">${day.label}</span>
     </div>`;
   }).join("");
