@@ -1490,3 +1490,29 @@ html[data-theme="dark"] .nav-link.active {
   background: linear-gradient(110deg, #ffe07a, #ff9b36);
   border-color: #ffe7a6;
 }
+
+
+/* Hikvision device event log */
+.device-log-stats { margin: 18px 0; }
+.device-log-panel .table-wrap { overflow-x: auto; }
+.device-log-panel table { min-width: 860px; }
+.device-log-panel td { vertical-align: middle; }
+.device-log-result {
+  display: inline-flex;
+  align-items: center;
+  padding: 5px 10px;
+  border-radius: 999px;
+  font-size: 0.85rem;
+  font-weight: 800;
+  white-space: nowrap;
+}
+.device-log-result.is-success { color: #075b43; background: #d8f7e9; }
+.device-log-result.is-pending { color: #76500b; background: #fff0c2; }
+.device-log-result.is-error { color: #8b2424; background: #ffe0df; }
+html[data-theme="dark"] .device-log-result.is-success { color: #a8f2d2; background: #15513f; }
+html[data-theme="dark"] .device-log-result.is-pending { color: #ffe4a0; background: #655022; }
+html[data-theme="dark"] .device-log-result.is-error { color: #ffc0bd; background: #642e32; }
+@media (max-width: 760px) {
+  .device-log-stats { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .device-log-stats .stat-card { padding: 12px; }
+}
