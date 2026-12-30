@@ -523,7 +523,7 @@ async function loadReports() {
   const { data, error } = await supabase.from("attendance").select("employee_id, clock_in, clock_out, breaks, on_break").gte("clock_in", start.toISOString()).lt("clock_in", end.toISOString());
   if (error) return notify(error.message);
   const totals = new Map();
-  (data || []).forEach((row) => {
+  removeContainedDuplicateShiftsByEmployee(data || []).forEach((row) => {
     const current = totals.get(row.employee_id) || { hours: 0, days: new Set() };
     current.hours += netHours(row);
     current.days.add(row.clock_in.slice(0, 10));
