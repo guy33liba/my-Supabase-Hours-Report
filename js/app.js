@@ -93,6 +93,25 @@ function renderShiftControls() {
   $("#break-end-button").classList.toggle("hidden", !active || !active.on_break);
   $("#today-state").textContent = !active ? "אין משמרת פעילה" : active.on_break ? "בהפסקה" : "משמרת פעילה";
 }
+function removeContainedDuplicateShifts(rows) {
+  const records = [...(rows || [])];
+  return records.filter((row, index) => {
+    const start = new Date(row.clock_in).getTime();
+    const end = row.clock_out ? new Date(row.clock_out).getTime() : Number.POSITIVE_INFINITY;
+    const day = row.clock_in?.slice(0, 10);
+    if (!Number.isFinite(start) || !day) return true;
+    return !records.some((other, otherIndex) => {
+      if (index === otherIndex || other.clock_in?.slice(0, 10) !== day) return false;
+      const otherStart = new Date(other.clock_in).getTime();
+      const otherEnd = other.clock_out ? new Date(other.clock_out).getTime() : Number.POSITIVE_INFINITY;
+      if (!Number.isFinite(otherStart)) return false;
+      const contains = otherStart <= start && otherEnd >= end;
+      const strictlyLarger = otherStart < start || otherEnd > end;
+      return contains && strictlyLarger;
+    });
+  });
+}
+
 function renderRows(target, rows) {
   const body = $(target);
   if (!rows.length) {
@@ -174,7 +193,7 @@ async function loadProfile() {
 async function loadAttendance() {
   const { data, error } = await supabase.from("attendance").select("*").eq("employee_id", state.user.id).order("clock_in", { ascending: false }).limit(500);
   if (error) throw error;
-  state.attendance = data || [];
+  state.attendance = removeContainedDuplicateShifts(data || []);
   state.activeShift = state.attendance.find((row) => !row.clock_out) || null;
   renderDashboard();
   if (state.currentView === "attendance") renderAttendance();
@@ -484,6 +503,16 @@ async function confirmEmployeeStatusChange() {
     setBusy(button, false, label);
     setBusy(confirmButton, false, activate ? "הפעלת עובד" : "השבתת עובד");
   }
+}
+
+function removeContainedDuplicateShiftsByEmployee(rows) {
+  const grouped = new Map();
+  for (const row of rows || []) {
+    const key = `${row.employee_id}:${row.clock_in?.slice(0, 10)}`;
+    if (!grouped.has(key)) grouped.set(key, []);
+    grouped.get(key).push(row);
+  }
+  return [...grouped.values()].flatMap(removeContainedDuplicateShifts);
 }
 
 async function loadReports() {
