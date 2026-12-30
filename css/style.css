@@ -209,11 +209,11 @@ h1 { margin: 0; color: var(--ink); font-size: clamp(25px, 2.4vw, 32px); font-wei
 .panel-heading { display: flex; align-items: center; justify-content: space-between; gap: 14px; padding-bottom: 15px; border-bottom: 1px solid var(--line); }
 .panel-heading h3 { margin: 0; color: var(--ink); font-size: 17px; font-weight: 800; letter-spacing: -.2px; }
 .panel-heading p { margin: 3px 0 0; color: var(--muted); font-size: 13px; }
-.passkey-panel { display: flex; align-items: center; justify-content: space-between; gap: 18px; margin-bottom: 18px; padding: 19px 22px; border-color: #dfe5ff; background: linear-gradient(110deg, #fff 0%, #f7f8ff 68%, #f0fbfa 100%); }
+.passkey-panel { display: flex; align-items: flex-start; flex-direction: column; gap: 12px; margin-bottom: 18px; padding: 19px 22px; border-color: #dfe5ff; background: linear-gradient(110deg, #fff 0%, #f7f8ff 68%, #f0fbfa 100%); }
 .passkey-copy { min-width: 0; }
 .passkey-copy h3 { margin: 0 0 3px; color: var(--ink); font-size: 15px; font-weight: 800; }
 .passkey-copy p { margin: 0; color: var(--muted); font-size: 12px; }
-.passkey-panel > button { flex: 0 0 auto; }
+.passkey-panel > button { flex: 0 0 auto; align-self: flex-start; }
 .clock-panel { position: relative; overflow: hidden; margin-bottom: 18px; padding: 26px 28px 24px; border-color: #dce4fa; background: linear-gradient(135deg, #fff 0%, #f8faff 62%, #f0fbfa 100%); }
 .clock-panel::before { position: absolute; top: -88px; left: -62px; width: 210px; height: 210px; border: 1px solid rgba(82,104,232,.08); border-radius: 50%; box-shadow: 0 0 0 22px rgba(82,104,232,.025), 0 0 0 46px rgba(18,169,154,.025); content: ""; pointer-events: none; }
 .clock-panel > * { position: relative; }
