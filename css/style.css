@@ -922,3 +922,61 @@ html[data-theme="light"] textarea::placeholder { color: #5c6e86 !important; }
   .nav-link { font-size: 12px; }
   .main-content { padding-inline: 14px; }
 }
+
+
+/* Layout and chart contrast correction — Dec 30 */
+@media (min-width: 761px) {
+  .app-shell { width: 100%; max-width: 100%; overflow-x: clip; }
+  .sidebar { right: 0; width: 264px; }
+  .main-content {
+    width: auto;
+    max-width: none;
+    min-width: 0;
+    margin-right: 264px;
+  }
+}
+@media (min-width: 761px) and (max-width: 1100px) {
+  .sidebar { width: 230px; }
+  .main-content { margin-right: 230px; }
+}
+.weekly-day > strong {
+  min-height: 26px;
+  color: #173a60;
+  background: #dceaff;
+  border: 1px solid #b8d2f3;
+  font-size: 12px;
+}
+.weekly-bar-track {
+  border: 1px solid #b9c9dc;
+  background: repeating-linear-gradient(to top, transparent 0, transparent 30px, rgba(67,91,122,.12) 31px), #e6edf6;
+}
+.weekly-bar {
+  background: linear-gradient(180deg, #36c9b7, #087f91) !important;
+  box-shadow: 0 0 12px rgba(20,165,169,.22), inset 0 1px rgba(255,255,255,.45);
+}
+.weekly-day:nth-child(2n) .weekly-bar {
+  background: linear-gradient(180deg, #68b5ff, #286bd0) !important;
+}
+.weekly-day-label { color: #263d59; font-size: 13px; font-weight: 800; }
+.chart-total { color: #173a60; background: #e5efff; border-color: #b8d2f3; font-size: 14px; }
+html[data-theme="dark"] .weekly-day > strong {
+  color: #e8f3ff;
+  background: #29496c;
+  border-color: #52779f;
+}
+html[data-theme="dark"] .weekly-bar-track {
+  border-color: #526b89;
+  background: repeating-linear-gradient(to top, transparent 0, transparent 30px, rgba(190,215,245,.12) 31px), #263b55;
+}
+html[data-theme="dark"] .weekly-day-label { color: #e2edfb; }
+html[data-theme="dark"] .chart-total {
+  color: #e8f3ff;
+  background: #29496c;
+  border-color: #52779f;
+}
+@media (max-width: 760px) {
+  .app-shell { overflow-x: clip; }
+  .main-content { width: 100%; margin: 0; }
+  .weekly-day > strong { font-size: 11px; }
+  .weekly-day-label { font-size: 11px; }
+}
