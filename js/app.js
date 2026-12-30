@@ -66,7 +66,7 @@ function switchView(view) {
   if (!allowedViews.includes(view)) view = "dashboard";
   state.currentView = view;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
-  $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+  $$$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   const titles = { dashboard: state.profile?.role === "manager" ? "סקירה כללית" : "הדיווח שלי", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", "device-logs": "יומן כניסות Hikvision", leave: "חופשות ומחלות", profile: "הפרופיל שלי" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
   if (view === "attendance") {
@@ -1030,7 +1030,7 @@ $("#employee-search").addEventListener("input", renderEmployeeRows);
 $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
 $("#export-my-attendance-button").addEventListener("click", exportMyAttendance);
-$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+$$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
 $("#refresh-device-logs-button").addEventListener("click", loadDeviceLogs);
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
 renderClock();
