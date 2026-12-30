@@ -1480,3 +1480,56 @@ html[data-theme="dark"] .latest-item strong { color: #fff; }
     font-size: 10px;
   }
 }
+
+
+/* Mobile dashboard alignment: keep the weekly summary visually centered */
+@media (max-width: 760px) {
+  .weekly-panel {
+    padding: 20px 16px 22px;
+  }
+
+  .weekly-panel > .panel-heading {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 12px;
+    padding-bottom: 16px;
+    text-align: center;
+  }
+
+  .weekly-panel .panel-heading > div {
+    width: 100%;
+    text-align: center;
+  }
+
+  .weekly-panel .panel-heading h3,
+  .weekly-panel .panel-heading p {
+    text-align: center;
+  }
+
+  .weekly-panel .chart-total {
+    justify-self: center;
+    align-self: center;
+    min-width: 112px;
+    text-align: center;
+  }
+
+  .weekly-panel .weekly-chart {
+    width: 100%;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    justify-items: stretch;
+    align-items: end;
+    gap: 4px;
+    margin-inline: auto;
+  }
+
+  .weekly-panel .weekly-day {
+    width: 100%;
+    justify-self: center;
+  }
+
+  .weekly-panel .weekly-bar-track {
+    justify-self: center;
+  }
+}
