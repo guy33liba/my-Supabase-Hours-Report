@@ -849,3 +849,76 @@ html[data-theme="light"] .toast { border-color: #294b76; background: linear-grad
   .panel, .stat-card, .clock-panel { transform: none !important; }
 }
 /* ── End premium visual layer ────────────────────────────────────── */
+
+
+/* Accessibility pass: stronger contrast and larger readable typography */
+:root {
+  font-size: 17px;
+  --muted: #53647d;
+}
+body { font-size: 17px; line-height: 1.65; }
+h1 { font-size: clamp(29px, 2.6vw, 36px); }
+.welcome-row h2, .section-toolbar h2 { font-size: clamp(23px, 2vw, 28px); }
+.panel-heading h3 { font-size: 20px; }
+.eyebrow { font-size: 14px; }
+.brand { font-size: 21px; }
+.profile-copy strong { font-size: 15px; }
+.profile-copy span, .sidebar-bottom { font-size: 13px; }
+.nav-link { min-height: 50px; font-size: 16px; font-weight: 700; }
+.main-content { font-size: 17px; }
+.panel-heading p, .welcome-row p, .section-toolbar p,
+.panel-description, .empty-state, .latest-item p { font-size: 15px; }
+.stat-card > span { font-size: 15px; font-weight: 700; }
+.stat-card small { font-size: 13px; }
+.stat-card strong { font-size: clamp(27px, 2.2vw, 34px); }
+.clock-date { font-size: 16px; }
+button, .primary-button, .secondary-button, .danger-button,
+.text-button, .date-chip { font-size: 15px; font-weight: 700; }
+input, select, textarea { min-height: 46px; font-size: 16px !important; }
+label, .manual-attendance-form label, .employee-form label,
+.leave-form label, .employee-dialog label, .auth-card label { font-size: 15px; font-weight: 700; }
+th { font-size: 14px; font-weight: 800; }
+td { font-size: 15px; }
+.table-wrap { color: var(--ink); }
+input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1; }
+html[data-theme="dark"] {
+  --ink: #f5f8ff;
+  --muted: #c1cde0;
+  --line: #465875;
+}
+html[data-theme="dark"] .panel-heading p,
+html[data-theme="dark"] .welcome-row p,
+html[data-theme="dark"] .section-toolbar p,
+html[data-theme="dark"] .stat-card > span,
+html[data-theme="dark"] .stat-card small,
+html[data-theme="dark"] .clock-date,
+html[data-theme="dark"] .latest-item p { color: #c5d2e5; }
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #aebbd0 !important; }
+html[data-theme="light"] {
+  --ink: #14243a;
+  --muted: #435671;
+  --line: #cbd6e5;
+}
+html[data-theme="light"] .panel-heading p,
+html[data-theme="light"] .welcome-row p,
+html[data-theme="light"] .section-toolbar p,
+html[data-theme="light"] .stat-card > span,
+html[data-theme="light"] .stat-card small,
+html[data-theme="light"] .clock-date,
+html[data-theme="light"] .latest-item p { color: #435671; }
+html[data-theme="light"] input::placeholder,
+html[data-theme="light"] textarea::placeholder { color: #5c6e86 !important; }
+@media (max-width: 760px) {
+  body, .main-content { font-size: 16px; }
+  .nav-link { min-height: 44px; font-size: 13px; }
+  .stat-card > span { font-size: 13px; }
+  .stat-card small { font-size: 12px; }
+  .weekly-day-label { font-size: 12px; }
+  .date-chip { font-size: 13px; }
+  th, td { font-size: 13px; }
+}
+@media (max-width: 420px) {
+  .nav-link { font-size: 12px; }
+  .main-content { padding-inline: 14px; }
+}
