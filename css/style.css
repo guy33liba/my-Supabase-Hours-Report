@@ -1355,3 +1355,63 @@ html[data-theme="dark"] .latest-item {
 }
 html[data-theme="dark"] .latest-item span { color: #d0dbed; }
 html[data-theme="dark"] .latest-item strong { color: #fff; }
+
+/* Mobile header layout: keep install and account actions inside the viewport. */
+@media (max-width: 760px) {
+  .topbar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    align-items: start;
+    gap: 14px;
+  }
+
+  .topbar > div:first-child {
+    min-width: 0;
+  }
+
+  .top-actions {
+    display: flex;
+    width: 100%;
+    min-width: 0;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: flex-start;
+    gap: 8px;
+  }
+
+  #install-app-button {
+    min-height: 42px;
+    max-width: 100%;
+    flex: 0 1 auto;
+    white-space: normal;
+  }
+
+  .top-actions #sign-out-button {
+    margin-inline-start: auto;
+  }
+
+  .main-nav {
+    overscroll-behavior-inline: contain;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .main-content,
+  .app-shell {
+    min-width: 0;
+  }
+}
+
+@media (max-width: 420px) {
+  .top-actions {
+    gap: 6px;
+  }
+
+  #install-app-button {
+    flex-basis: 100%;
+    justify-content: center;
+  }
+
+  .top-actions #sign-out-button {
+    margin-inline-start: 0;
+  }
+}
