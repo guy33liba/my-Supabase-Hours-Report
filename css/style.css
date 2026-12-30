@@ -47,7 +47,7 @@ button:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-
   outline: 3px solid rgba(82, 104, 232, .35);
   outline-offset: 3px;
 }
-.hidden { display: none !important; }
+.hidden { display: none; }
 .app-shell { min-height: 100vh; }
 .sidebar {
   position: fixed;
