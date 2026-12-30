@@ -30,6 +30,7 @@
         <button class="nav-link" data-view="leave"><span>▣</span> חופשות ומחלות</button>
         <button class="nav-link" data-view="profile"><span>♙</span> הפרופיל שלי</button>
         <button class="nav-link manager-only hidden" data-view="reports"><span>▤</span> דוחות</button>
+        <button class="nav-link manager-only hidden" data-view="device-logs"><span>◉</span> יומן כניסות</button>
       </nav>
       <div class="sidebar-bottom"><span class="connection-dot"></span><span id="connection-status">מתחבר למסד הנתונים</span></div>
     </aside>
@@ -200,6 +201,18 @@
         <section class="view" id="view-reports">
           <div class="section-toolbar"><div><h2>דוחות</h2><p>סיכום שעות לפי תקופה</p></div><input type="month" id="report-month" aria-label="בחירת חודש לדוח"></div>
           <article class="panel"><div class="panel-heading"><div><h3>סיכום עובדים</h3><p>שעות עבודה לפי עובד בחודש שנבחר</p></div><button class="secondary-button small" id="export-csv-button" type="button" title="הורדת סיכום השעות לקובץ שנפתח ב-Excel">הורדה לאקסל</button></div><div class="table-wrap"><table><thead><tr><th>עובד</th><th>מחלקה</th><th>ימי עבודה</th><th>שעות</th></tr></thead><tbody id="report-rows"></tbody></table></div></article>
+        </section>
+        <section class="view" id="view-device-logs">
+          <div class="section-toolbar"><div><p>אירועי זיהוי וכניסה שהתקבלו ממכשיר Hikvision</p></div><button class="secondary-button small" id="refresh-device-logs-button" type="button">רענון יומן</button></div>
+          <div class="stats-grid device-log-stats">
+            <article class="stat-card"><span>אירועים אחרונים</span><strong id="device-log-total">0</strong><small>עד 100 רשומות</small></article>
+            <article class="stat-card"><span>נקלטו / עובדו</span><strong id="device-log-accepted">0</strong><small>לפי סטטוס העיבוד</small></article>
+            <article class="stat-card"><span>דורשים בדיקה</span><strong id="device-log-errors">0</strong><small>סטטוסים אחרים</small></article>
+          </div>
+          <article class="panel device-log-panel">
+            <div class="panel-heading"><div><h3>יומן אירועים</h3><p id="device-log-status">ממתין לטעינה</p></div></div>
+            <div class="table-wrap"><table><thead><tr><th>מועד האירוע</th><th>עובד</th><th>מספר במכשיר</th><th>פעולה</th><th>אמצעי זיהוי</th><th>תוצאה</th><th>מזהה אירוע</th></tr></thead><tbody id="device-log-rows"><tr><td colspan="7" class="empty-state">בחר יומן כניסות לטעינת האירועים.</td></tr></tbody></table></div>
+          </article>
         </section>
       </section>
     </main>
