@@ -549,6 +549,50 @@ function nextMonth(month) {
   return new Date(year, number, 1).toISOString();
 }
 
+function getZonedDayBounds(timeZone = "Asia/Jerusalem") {
+  const formatter = new Intl.DateTimeFormat("en-CA", {
+    timeZone,
+    year: "numeric",
+    month: "2-digit",
+    day: "2-digit"
+  });
+  const parts = Object.fromEntries(formatter.formatToParts(new Date()).map(({ type, value }) => [type, value]));
+  const year = Number(parts.year);
+  const month = Number(parts.month);
+  const day = Number(parts.day);
+  const getOffset = (utcDate) => {
+    const zonedParts = Object.fromEntries(
+      new Intl.DateTimeFormat("en-US", {
+        timeZone,
+        year: "numeric",
+        month: "2-digit",
+        day: "2-digit",
+        hour: "2-digit",
+        minute: "2-digit",
+        second: "2-digit",
+        hourCycle: "h23"
+      }).formatToParts(utcDate).map(({ type, value }) => [type, value])
+    );
+    return Date.UTC(
+      Number(zonedParts.year),
+      Number(zonedParts.month) - 1,
+      Number(zonedParts.day),
+      Number(zonedParts.hour),
+      Number(zonedParts.minute),
+      Number(zonedParts.second)
+    ) - utcDate.getTime();
+  };
+  const toUtcMidnight = (y, m, d) => {
+    const utcMidnight = new Date(Date.UTC(y, m - 1, d));
+    return new Date(utcMidnight.getTime() - getOffset(utcMidnight)).toISOString();
+  };
+  const tomorrow = new Date(Date.UTC(year, month - 1, day + 1));
+  return {
+    start: toUtcMidnight(year, month, day),
+    end: toUtcMidnight(tomorrow.getUTCFullYear(), tomorrow.getUTCMonth() + 1, tomorrow.getUTCDate())
+  };
+}
+
 async function loadDeviceLogs() {
   if (state.profile?.role !== "manager") return;
   const body = $("#device-log-rows");
@@ -556,10 +600,13 @@ async function loadDeviceLogs() {
   body.innerHTML = '<tr><td colspan="7" class="empty-state">טוען אירועים...</td></tr>';
   status.textContent = "מתעדכן...";
   try {
+    const dayBounds = getZonedDayBounds();
     const { data, error } = await supabase
       .from("access_device_events")
       .select("id, device_id, event_id, employee_no, employee_id, attendance_status, event_time, result, details, received_at")
-      .order("received_at", { ascending: false })
+      .gte("event_time", dayBounds.start)
+      .lt("event_time", dayBounds.end)
+      .order("event_time", { ascending: false })
       .limit(100);
     if (error) throw error;
     const employeeIds = [...new Set((data || []).map((item) => item.employee_id).filter(Boolean))];
@@ -591,8 +638,8 @@ async function loadDeviceLogs() {
         <td><span class="device-log-result ${resultClass}">${escapeHtml(resultLabels[result] || item.result || "לא ידוע")}</span></td>
         <td title="התקבל במערכת: ${escapeHtml(receivedDate)}">#${escapeHtml(item.event_id || item.id)}</td>
       </tr>`;
-    }).join("") || '<tr><td colspan="7" class="empty-state">עדיין לא התקבלו אירועים מהאינטרקום.</td></tr>';
-    status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים עד 100 אירועים אחרונים`;
+    }).join("") || '<tr><td colspan="7" class="empty-state">לא התקבלו אירועי כניסה מהאינטרקום היום.</td></tr>';
+    status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים אירועי היום בלבד (עד 100)`;
   } catch (error) {
     body.innerHTML = '<tr><td colspan="7" class="empty-state">לא ניתן לטעון את יומן הכניסות.</td></tr>';
     status.textContent = error.message || "שגיאה בטעינת היומן";
