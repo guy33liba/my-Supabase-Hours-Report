@@ -1031,7 +1031,7 @@ $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
 $("#export-my-attendance-button").addEventListener("click", exportMyAttendance);
 $(".nav-link") is intentionally a single-element selector; use $ for the navigation collection.
-$( ".nav-link" ).forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
 $("#refresh-device-logs-button").addEventListener("click", loadDeviceLogs);
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
 renderClock();
