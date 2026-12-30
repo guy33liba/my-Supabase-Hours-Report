@@ -903,11 +903,14 @@ async function initializeSession(session) {
   initializingSessionId = userId;
   state.user = session.user;
 
+  // Reveal the authenticated shell immediately; profile and attendance load afterward.
+  showApp();
+  setConnection(false, "טוען נתונים...");
+
   try {
     await loadProfile();
     if (state.user?.id !== userId) return;
     initializedSessionId = userId;
-    showApp();
     setConnection(true, "מחובר למסד הנתונים");
     void loadAttendance().catch((error) => {
       notify(`שגיאה בטעינת דיווחי השעות: ${error.message}`);
