@@ -119,9 +119,9 @@
             <div class="panel-heading"><div><h3>הוספת עובד חדש</h3><p>יצירת משתמש והגדרת פרטי התחברות</p></div></div>
             <form id="create-employee-form" class="employee-form">
               <label>שם מלא<input name="full_name" type="text" minlength="2" maxlength="100" required placeholder="שם העובד"></label>
-              <label>אימייל<input name="email" type="email" required placeholder="employee@example.com"></label>
+              <label>אימייל<input name="email" type="email" autocomplete="email" required placeholder="employee@example.com"></label>
               <label>סיסמה זמנית<input name="password" type="password" minlength="6" maxlength="72" required autocomplete="new-password" placeholder="לפחות 6 תווים"></label>
-              <label>מחלקה<input name="department" type="text" maxlength="100" placeholder="שם המחלקה"></label>
+              <label>מחלקה<input name="department" type="text" autocomplete="off" maxlength="100" placeholder="שם המחלקה"></label>
               <button class="primary-button" type="submit">יצירת עובד</button>
             </form>
             <p class="form-message employee-form-message" id="employee-form-message" role="status"></p>
@@ -190,6 +190,7 @@
           <article class="panel profile-panel">
             <div class="panel-heading"><div><h3>שינוי סיסמה</h3><p>בחר סיסמה חדשה לחשבון שלך</p></div></div>
             <form id="my-password-form" class="employee-form profile-form">
+              <input type="text" name="username" autocomplete="username" hidden>
               <label>סיסמה חדשה<input name="password" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="לפחות 8 תווים"></label>
               <label>אימות סיסמה<input name="password_confirm" type="password" minlength="8" maxlength="72" autocomplete="new-password" required placeholder="הקלד שוב את הסיסמה"></label>
               <button class="secondary-button" type="submit">עדכון סיסמה</button>
