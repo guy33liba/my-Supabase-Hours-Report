@@ -62,12 +62,12 @@ function switchView(view) {
     view = "dashboard";
     notify("העמוד הזה זמין למנהלים בלבד.");
   }
-  const allowedViews = ["dashboard", "attendance", "leave", "profile", "employees", "reports"];
+  const allowedViews = ["dashboard", "attendance", "leave", "profile", "employees", "reports", "device-logs"];
   if (!allowedViews.includes(view)) view = "dashboard";
   state.currentView = view;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
   $$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
-  const titles = { dashboard: state.profile?.role === "manager" ? "סקירה כללית" : "הדיווח שלי", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", leave: "חופשות ומחלות", profile: "הפרופיל שלי" };
+  const titles = { dashboard: state.profile?.role === "manager" ? "סקירה כללית" : "הדיווח שלי", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", "device-logs": "יומן כניסות Hikvision", leave: "חופשות ומחלות", profile: "הפרופיל שלי" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
   if (view === "attendance") {
     renderAttendance();
@@ -75,6 +75,7 @@ function switchView(view) {
   }
   if (view === "employees") loadEmployees();
   if (view === "reports") loadReports();
+  if (view === "device-logs") loadDeviceLogs();
   if (view === "leave") loadLeaveData();
   if (view === "profile") renderMyProfile();
 }
@@ -542,6 +543,58 @@ function nextMonth(month) {
   const [year, number] = month.split("-").map(Number);
   return new Date(year, number, 1).toISOString();
 }
+
+async function loadDeviceLogs() {
+  if (state.profile?.role !== "manager") return;
+  const body = $("#device-log-rows");
+  const status = $("#device-log-status");
+  body.innerHTML = '<tr><td colspan="7" class="empty-state">טוען אירועים...</td></tr>';
+  status.textContent = "מתעדכן...";
+  try {
+    const { data, error } = await supabase
+      .from("access_device_events")
+      .select("id, device_id, event_id, employee_no, employee_id, attendance_status, event_time, result, details, received_at")
+      .order("received_at", { ascending: false })
+      .limit(100);
+    if (error) throw error;
+    const employeeIds = [...new Set((data || []).map((item) => item.employee_id).filter(Boolean))];
+    const employeeNames = new Map();
+    if (employeeIds.length) {
+      const { data: employees, error: employeeError } = await supabase.from("profiles").select("id, full_name").in("id", employeeIds);
+      if (employeeError) throw employeeError;
+      (employees || []).forEach((employee) => employeeNames.set(employee.id, employee.full_name));
+    }
+    const rows = data || [];
+    const accepted = rows.filter((item) => ["processed", "success", "processing"].includes(String(item.result || "").toLowerCase())).length;
+    $("#device-log-total").textContent = String(rows.length);
+    $("#device-log-accepted").textContent = String(accepted);
+    $("#device-log-errors").textContent = String(rows.length - accepted);
+    body.innerHTML = rows.map((item) => {
+      const statusLabels = { checkIn: "כניסה", checkOut: "יציאה", breakOut: "יציאה להפסקה", breakIn: "חזרה מהפסקה", overtimeIn: "תחילת שעות נוספות", overtimeOut: "סיום שעות נוספות" };
+      const resultLabels = { processing: "נקלט", processed: "נרשם", success: "הצלחה", skipped: "דולג", error: "שגיאה", failed: "נכשל" };
+      const mode = item.details?.currentVerifyMode || item.details?.verifyMode || "—";
+      const eventDate = item.event_time ? new Date(item.event_time).toLocaleString("he-IL") : "—";
+      const receivedDate = item.received_at ? new Date(item.received_at).toLocaleString("he-IL") : "—";
+      const result = String(item.result || "unknown").toLowerCase();
+      const resultClass = ["processed", "success"].includes(result) ? "is-success" : ["error", "failed"].includes(result) ? "is-error" : "is-pending";
+      return `<tr>
+        <td>${escapeHtml(eventDate)}</td>
+        <td>${escapeHtml(employeeNames.get(item.employee_id) || "לא משויך")}</td>
+        <td>${escapeHtml(item.employee_no || "—")}</td>
+        <td>${escapeHtml(statusLabels[item.attendance_status] || item.attendance_status || "אירוע גישה")}</td>
+        <td>${escapeHtml(mode)}</td>
+        <td><span class="device-log-result ${resultClass}">${escapeHtml(resultLabels[result] || item.result || "לא ידוע")}</span></td>
+        <td title="התקבל במערכת: ${escapeHtml(receivedDate)}">#${escapeHtml(item.event_id || item.id)}</td>
+      </tr>`;
+    }).join("") || '<tr><td colspan="7" class="empty-state">עדיין לא התקבלו אירועים מהאינטרקום.</td></tr>';
+    status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים עד 100 אירועים אחרונים`;
+  } catch (error) {
+    body.innerHTML = '<tr><td colspan="7" class="empty-state">לא ניתן לטעון את יומן הכניסות.</td></tr>';
+    status.textContent = error.message || "שגיאה בטעינת היומן";
+    notify(`שגיאה ביומן Hikvision: ${error.message}`);
+  }
+}
+
 async function runAction(action) {
   const buttons = { in: $("#clock-in-button"), out: $("#clock-out-button"), breakStart: $("#break-start-button"), breakEnd: $("#break-end-button") };
   const button = buttons[action];
@@ -977,7 +1030,8 @@ $("#employee-search").addEventListener("input", renderEmployeeRows);
 $("#report-month").addEventListener("change", loadReports);
 $("#export-csv-button").addEventListener("click", exportCsv);
 $("#export-my-attendance-button").addEventListener("click", exportMyAttendance);
-$$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+$(".nav-link").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.view)));
+$("#refresh-device-logs-button").addEventListener("click", loadDeviceLogs);
 $$("[data-go]").forEach((button) => button.addEventListener("click", () => switchView(button.dataset.go)));
 renderClock();
 window.setInterval(renderClock, 1000);
