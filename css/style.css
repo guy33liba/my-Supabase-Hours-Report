@@ -1323,3 +1323,35 @@ html[data-theme="light"] textarea {
 }
 html[data-theme="light"] input::placeholder,
 html[data-theme="light"] textarea::placeholder { color: #61708a; }
+
+
+/* Clear accent line on the four latest-report detail tiles */
+.latest-item {
+  position: relative;
+  overflow: hidden;
+  border: 1px solid #c7d2e3;
+  border-top: 0;
+  border-radius: 12px;
+  background: #f4f7fc;
+  padding-top: 17px;
+}
+.latest-item::before {
+  position: absolute;
+  top: 0;
+  right: 0;
+  left: 0;
+  height: 5px;
+  background: #5268e8;
+  content: "";
+}
+.latest-item:nth-child(2)::before { background: #12a99a; }
+.latest-item:nth-child(3)::before { background: #e59a36; }
+.latest-item:nth-child(4)::before { background: #8b63df; }
+.latest-item span { color: #43536e; }
+.latest-item strong { color: #17243a; }
+html[data-theme="dark"] .latest-item {
+  border-color: rgba(174,194,230,.34);
+  background: #1a2e49;
+}
+html[data-theme="dark"] .latest-item span { color: #d0dbed; }
+html[data-theme="dark"] .latest-item strong { color: #fff; }
