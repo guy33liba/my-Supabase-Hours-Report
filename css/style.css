@@ -1429,6 +1429,13 @@ table td {
 }
 
  
+html[data-theme="dark"] .topbar {
+  border: 1px solid #71869b;
+  border-bottom: 2px solid #e5bd65;
+  border-radius: 18px;
+  padding: 16px 20px;
+}
+
 /* Balanced dark theme: brighter slate surfaces, vivid accents */
 html[data-theme="dark"] {
   --surface-page: #263342;
