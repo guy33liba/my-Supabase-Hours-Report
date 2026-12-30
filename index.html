@@ -3,7 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#091321">
+  <meta name="theme-color" content="#111d35">
+  <link rel="manifest" href="/manifest.webmanifest">
+  <link rel="icon" href="/icons/app-icon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="/icons/app-icon.svg">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="description" content="דיווח וניהול שעות עבודה">
   <title>דיווח שעות עבודה</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -38,7 +43,7 @@
     <main class="main-content">
       <header class="topbar">
         <div><p class="eyebrow" id="today-label"></p><h1 id="page-title">סקירה כללית</h1></div>
-        <div class="top-actions"><button class="icon-button" id="theme-toggle-button" type="button" aria-label="מעבר למצב כהה" aria-pressed="false" title="מעבר למצב כהה">☾</button><button class="icon-button" id="refresh-button" aria-label="רענון">↻</button><button class="text-button" id="sign-out-button">יציאה</button></div>
+        <div class="top-actions"><button class="secondary-button small" id="install-app-button" type="button">התקנת האפליקציה</button><button class="icon-button" id="theme-toggle-button" type="button" aria-label="מעבר למצב כהה" aria-pressed="false" title="מעבר למצב כהה">☾</button><button class="icon-button" id="refresh-button" aria-label="רענון">↻</button><button class="text-button" id="sign-out-button">יציאה</button></div>
       </header>
 
       <section id="auth-view" class="auth-wrap">
@@ -219,5 +224,34 @@
     </main>
   </div>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <script>
+    let installPrompt = null;
+    const installButton = document.getElementById("install-app-button");
+    const isStandalone = window.matchMedia("(display-mode: standalone)").matches || window.navigator.standalone === true;
+    if (isStandalone) installButton.hidden = true;
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      installPrompt = event;
+      installButton.hidden = false;
+    });
+    window.addEventListener("appinstalled", () => {
+      installPrompt = null;
+      installButton.hidden = true;
+    });
+    installButton.addEventListener("click", async () => {
+      if (!installPrompt) {
+        alert(/iPhone|iPad|iPod/i.test(navigator.userAgent)
+          ? "להתקנה באייפון: פתח/י את תפריט השיתוף ובחר/י ״הוספה למסך הבית״."
+          : "להתקנה: פתח/י את תפריט הדפדפן ובחר/י ״התקנת האפליקציה״ או ״הוספה למסך הבית״.");
+        return;
+      }
+      installPrompt.prompt();
+      await installPrompt.userChoice;
+      installPrompt = null;
+    });
+    if ("serviceWorker" in navigator) {
+      window.addEventListener("load", () => navigator.serviceWorker.register("/sw.js").catch((error) => console.error("PWA service worker registration failed:", error)));
+    }
+  </script>
 </body>
 </html>
