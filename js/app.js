@@ -1018,8 +1018,8 @@ function toggleTheme() {
   try { localStorage.setItem("hours-report-theme", nextTheme); } catch (error) { console.warn("Theme preference could not be saved:", error); }
   applyTheme(nextTheme);
 }
-let savedTheme = "light";
-try { savedTheme = localStorage.getItem("hours-report-theme") || "light"; } catch (error) { console.warn("Theme preference could not be read:", error); }
+let savedTheme = "dark";
+try { savedTheme = localStorage.getItem("hours-report-theme") || "dark"; } catch (error) { console.warn("Theme preference could not be read:", error); }
 applyTheme(savedTheme === "dark" ? "dark" : "light");
 $("#theme-toggle-button").addEventListener("click", toggleTheme);
 
