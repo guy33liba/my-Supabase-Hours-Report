@@ -85,11 +85,11 @@ h1 { margin: 0; font-size: 32px; font-weight: 800; letter-spacing: -.55px; line-
 .latest-item span { color: #887653; font-size: 12px; font-weight: 600; }
 .latest-item strong { color: #3b3020; font-size: 19px; font-weight: 800; }
 .recent-panel { padding: 27px 27px 12px; border-top: 3px solid #c29b50; }
-.table-wrap { width: 100%; overflow-x: auto; }
+.table-wrap { width: 100%; overflow-x: auto; border: 1px solid #e8dfcf; border-radius: 16px; background: #fffefa; box-shadow: 0 8px 24px rgba(75, 57, 25, .045); }
 table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; }
-th { padding: 18px 16px 15px; color: #6f5427; background: linear-gradient(180deg, #f7f0e2, #fbf8f1); font-size: 14px; font-weight: 800; letter-spacing: .1px; }
-td { padding: 18px 16px; border-top: 1px solid #eee7da; color: #443d31; font-size: 15px; line-height: 1.65; }
-tbody tr:nth-child(even) { background: #fcfaf5; }
+th { padding: 19px 20px; color: #725522; background: linear-gradient(135deg, #f5eddd, #fbf8f0); font-size: 13px; font-weight: 800; letter-spacing: .15px; }
+td { padding: 19px 20px; border-top: 1px solid #f0e9dc; color: #3f382d; font-size: 14px; line-height: 1.6; font-variant-numeric: tabular-nums; }
+tbody tr:nth-child(even) { background: #faf7f0; }
 tbody tr:hover { background: #f8f0df; }
 .section-toolbar input, input { min-width: 0; }
 input[type="month"], .auth-card input { padding: 10px 12px; border: 1px solid #e3e7ef; border-radius: 8px; background: white; color: #4b566d; outline: none; }
@@ -995,10 +995,21 @@ dialog.employee-status-dialog::backdrop {
 .attendance-toolbar-actions {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 12px;
+  padding: 12px 15px;
+  border: 1px solid #e7ddca;
+  border-radius: 15px;
+  background: rgba(255, 253, 248, .86);
+  box-shadow: 0 6px 18px rgba(75, 57, 25, .045);
 }
 .attendance-toolbar-actions input {
   min-width: 170px;
+  min-height: 42px;
+  padding: 9px 12px;
+  border: 1px solid #e2d8c5;
+  border-radius: 10px;
+  background: #fffefa;
+  color: #403727;
 }
 @media (max-width: 520px) {
   .attendance-toolbar-actions {
