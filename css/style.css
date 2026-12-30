@@ -1451,6 +1451,7 @@ html[data-theme="dark"] .passkey-panel,
 html[data-theme="dark"] .clock-panel {
   background-color: #35465a;
   border-color: #71869b;
+  border-radius: 18px;
 }
 html[data-theme="dark"] .sidebar {
   background: linear-gradient(155deg, #29465b 0%, #24616a 58%, #29465b 100%);
