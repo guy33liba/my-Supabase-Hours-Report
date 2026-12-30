@@ -257,14 +257,14 @@ button:disabled { cursor: not-allowed; opacity: .58; transform: none; }
 .stat-icon.green { color: #15966e; background: #e9f8f1; }
 .weekly-panel { padding-bottom: 20px; }
 .chart-total { padding: 7px 11px; border: 1px solid #dce3ff; border-radius: 999px; color: #4d60cb; background: #f2f4ff; font-size: 12px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.weekly-chart { display: grid; min-height: 215px; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 12px; padding: 20px 5px 0; }
-.weekly-day { display: grid; min-width: 0; grid-template-rows: 20px 1fr 20px; justify-items: center; gap: 8px; padding: 6px 4px; border-radius: 13px; transition: background .18s ease; }
+.weekly-chart { display: grid; min-height: 215px; grid-template-columns: repeat(7, minmax(0, 1fr)); align-items: end; gap: clamp(5px, 1.2vw, 12px); padding: 18px 0 0; }
+.weekly-day { display: grid; min-width: 0; grid-template-rows: 24px 128px 22px; justify-items: center; align-items: end; gap: 7px; padding: 5px 2px; border-radius: 12px; text-align: center; }
 .weekly-day:hover { background: var(--surface-soft); }
-.weekly-day > strong { display: grid; min-width: 40px; place-items: center; padding: 1px 6px; border-radius: 7px; color: #5263c8; background: #f0f2ff; font-size: 10px; font-weight: 800; font-variant-numeric: tabular-nums; }
-.weekly-bar-track { position: relative; display: flex; width: min(100%, 52px); height: 128px; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid #e7ebf4; border-radius: 10px 10px 6px 6px; background: repeating-linear-gradient(to top, transparent 0, transparent 30px, rgba(121,139,171,.09) 31px), #f7f9fd; }
-.weekly-bar { display: block; width: 100%; min-height: 0; border-radius: 8px 8px 4px 4px; background: linear-gradient(180deg, #8b9aff, #5368e8); box-shadow: inset 0 1px rgba(255,255,255,.4); transition: height .3s ease; }
+.weekly-day > strong { display: grid; width: 100%; min-width: 0; min-height: 24px; place-items: center; padding: 2px 1px; border-radius: 8px; color: #354a78; background: #eaf0ff; font-size: clamp(9px, 1.8vw, 12px); font-weight: 800; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.weekly-bar-track { position: relative; display: flex; width: min(100%, 62px); height: 128px; align-items: flex-end; justify-content: center; overflow: hidden; border: 1px solid #dce4ef; border-radius: 11px; background: linear-gradient(to top, rgba(91,111,151,.07) 1px, transparent 1px); background-size: 100% 25%; background-color: #f3f6fb; }
+.weekly-bar { display: block; width: 100%; min-height: 0; border-radius: 9px 9px 3px 3px; background: linear-gradient(180deg, #8b9aff, #5368e8); box-shadow: inset 0 1px rgba(255,255,255,.4); transition: height .3s ease; }
 .weekly-day:nth-child(2n) .weekly-bar { background: linear-gradient(180deg, #55c9bd, #159f91); }
-.weekly-day-label { color: #65738b; font-size: 11px; font-weight: 700; }
+.weekly-day-label { display: grid; width: 100%; min-height: 22px; place-items: center; color: #52617a; font-size: 11px; font-weight: 750; white-space: nowrap; }
 .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 18px; margin-bottom: 18px; }
 .summary-panel { min-height: 180px; }
 .latest-content { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; padding-top: 18px; }
@@ -846,7 +846,7 @@ html[data-theme="light"] .toast { border-color: #294b76; background: linear-grad
   .clock-panel { min-height: 0; }
 }
 @media (prefers-reduced-motion: reduce) {
-  .panel, .stat-card, .clock-panel { transform: none !important; }
+  .panel, .stat-card, .clock-panel { transform: none; }
 }
 /* ── End premium visual layer ────────────────────────────────────── */
 
@@ -874,13 +874,13 @@ h1 { font-size: clamp(29px, 2.6vw, 36px); }
 .clock-date { font-size: 16px; }
 button, .primary-button, .secondary-button, .danger-button,
 .text-button, .date-chip { font-size: 15px; font-weight: 700; }
-input, select, textarea { min-height: 46px; font-size: 16px !important; }
+input, select, textarea { min-height: 46px; font-size: 16px; }
 label, .manual-attendance-form label, .employee-form label,
 .leave-form label, .employee-dialog label, .auth-card label { font-size: 15px; font-weight: 700; }
 th { font-size: 14px; font-weight: 800; }
 td { font-size: 15px; }
 .table-wrap { color: var(--ink); }
-input::placeholder, textarea::placeholder { color: #64748b !important; opacity: 1; }
+input::placeholder, textarea::placeholder { color: #64748b; opacity: 1; }
 html[data-theme="dark"] {
   --ink: #f5f8ff;
   --muted: #c1cde0;
@@ -894,7 +894,7 @@ html[data-theme="dark"] .stat-card small,
 html[data-theme="dark"] .clock-date,
 html[data-theme="dark"] .latest-item p { color: #c5d2e5; }
 html[data-theme="dark"] input::placeholder,
-html[data-theme="dark"] textarea::placeholder { color: #aebbd0 !important; }
+html[data-theme="dark"] textarea::placeholder { color: #aebbd0; }
 html[data-theme="light"] {
   --ink: #14243a;
   --muted: #435671;
@@ -908,7 +908,7 @@ html[data-theme="light"] .stat-card small,
 html[data-theme="light"] .clock-date,
 html[data-theme="light"] .latest-item p { color: #435671; }
 html[data-theme="light"] input::placeholder,
-html[data-theme="light"] textarea::placeholder { color: #5c6e86 !important; }
+html[data-theme="light"] textarea::placeholder { color: #5c6e86; }
 @media (max-width: 760px) {
   body, .main-content { font-size: 16px; }
   .nav-link { min-height: 44px; font-size: 13px; }
@@ -951,11 +951,11 @@ html[data-theme="light"] textarea::placeholder { color: #5c6e86 !important; }
   background: repeating-linear-gradient(to top, transparent 0, transparent 30px, rgba(67,91,122,.12) 31px), #e6edf6;
 }
 .weekly-bar {
-  background: linear-gradient(180deg, #36c9b7, #087f91) !important;
+  background: linear-gradient(180deg, #36c9b7, #087f91);
   box-shadow: 0 0 12px rgba(20,165,169,.22), inset 0 1px rgba(255,255,255,.45);
 }
 .weekly-day:nth-child(2n) .weekly-bar {
-  background: linear-gradient(180deg, #68b5ff, #286bd0) !important;
+  background: linear-gradient(180deg, #68b5ff, #286bd0);
 }
 .weekly-day-label { color: #263d59; font-size: 13px; font-weight: 800; }
 .chart-total { color: #173a60; background: #e5efff; border-color: #b8d2f3; font-size: 14px; }
@@ -1044,13 +1044,6 @@ body {
   background: linear-gradient(115deg, #9486ff 0%, #6688ff 52%, #36d8c2 100%);
   box-shadow: 0 14px 32px rgba(91, 93, 238, .38), inset 0 1px 0 rgba(255,255,255,.4);
 }
-.weekly-day:nth-child(1) .weekly-bar { background: linear-gradient(180deg, #ffb36b, #f07854) !important; }
-.weekly-day:nth-child(2) .weekly-bar { background: linear-gradient(180deg, #8bd6ff, #438cf0) !important; }
-.weekly-day:nth-child(3) .weekly-bar { background: linear-gradient(180deg, #c3a0ff, #8058e8) !important; }
-.weekly-day:nth-child(4) .weekly-bar { background: linear-gradient(180deg, #70f0d5, #16aa9b) !important; }
-.weekly-day:nth-child(5) .weekly-bar { background: linear-gradient(180deg, #ff9fc5, #e45c9a) !important; }
-.weekly-day:nth-child(6) .weekly-bar { background: linear-gradient(180deg, #ffe08a, #d89a35) !important; }
-.weekly-day:nth-child(7) .weekly-bar { background: linear-gradient(180deg, #a9c4ff, #637de5) !important; }
 .weekly-bar { box-shadow: 0 0 17px rgba(105, 139, 255, .20), inset 0 1px rgba(255,255,255,.48); }
 .weekly-day > strong { box-shadow: 0 4px 12px rgba(57, 104, 177, .10); }
 .chart-total {
@@ -1184,7 +1177,7 @@ html[data-theme="light"] .chart-total {
   .view.active .section-toolbar,
   .view.active .stat-card,
   .view.active .panel {
-    animation: none !important;
+    animation: none;
   }
 }
 
@@ -1455,5 +1448,35 @@ html[data-theme="dark"] .latest-item strong { color: #fff; }
   #install-app-button:not([hidden]) {
     padding-inline: 9px;
     font-size: 12px;
+  }
+}
+
+@media (max-width: 760px) {
+  .weekly-chart {
+    width: 100%;
+    min-height: 0;
+    gap: 5px;
+    padding: 16px 0 0;
+  }
+
+  .weekly-day {
+    grid-template-rows: 23px 112px 22px;
+    gap: 6px;
+    padding: 4px 1px;
+  }
+
+  .weekly-day > strong {
+    min-height: 23px;
+    font-size: 10px;
+    letter-spacing: -.3px;
+  }
+
+  .weekly-bar-track {
+    width: min(100%, 48px);
+    height: 112px;
+  }
+
+  .weekly-day-label {
+    font-size: 10px;
   }
 }
