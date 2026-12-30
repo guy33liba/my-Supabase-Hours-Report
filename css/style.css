@@ -1427,3 +1427,58 @@ table td {
   .stat-card small { font-size: 0.86rem; }
   .clock-date { font-size: 0.95rem; }
 }
+
+ 
+/* Balanced dark theme: brighter slate surfaces, vivid accents */
+html[data-theme="dark"] {
+  --surface-page: #263342;
+  --surface-card: #35465a;
+  --surface-input: #26394c;
+  --text-main: #f8fbff;
+  --text-muted: #e0e9f2;
+  --border-soft: #71869b;
+}
+html[data-theme="dark"] body {
+  background: linear-gradient(135deg, #263342 0%, #304258 55%, #26384b 100%);
+  color: var(--text-main);
+}
+html[data-theme="dark"] .topbar,
+html[data-theme="dark"] .sidebar,
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .passkey-panel,
+html[data-theme="dark"] .clock-panel {
+  background-color: #35465a;
+  border-color: #71869b;
+}
+html[data-theme="dark"] .sidebar {
+  background: linear-gradient(155deg, #29465b 0%, #24616a 58%, #29465b 100%);
+}
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea,
+html[data-theme="dark"] table,
+html[data-theme="dark"] .table-wrap table {
+  background-color: #26394c;
+  border-color: #71869b;
+}
+html[data-theme="dark"] .table-wrap tbody tr,
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(even),
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(odd) {
+  background-color: #35465a;
+}
+html[data-theme="dark"] .table-wrap tbody tr:hover {
+  background-color: #40566d;
+}
+html[data-theme="dark"] .table-wrap thead tr,
+html[data-theme="dark"] .table-wrap thead th {
+  color: #fff0b5;
+  background: linear-gradient(110deg, #176477, #315b7b);
+  border-color: #70d6ca;
+}
+html[data-theme="dark"] .nav-link.active {
+  color: #203447;
+  background: linear-gradient(110deg, #ffe07a, #ff9b36);
+  border-color: #ffe7a6;
+}
