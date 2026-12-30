@@ -1,0 +1,22 @@
+{
+  "id": "/",
+  "name": "דיווח שעות עבודה",
+  "short_name": "דיווח שעות",
+  "description": "דיווח וניהול שעות עבודה",
+  "lang": "he",
+  "dir": "rtl",
+  "start_url": "/",
+  "scope": "/",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#f4f7fb",
+  "theme_color": "#111d35",
+  "icons": [
+    {
+      "src": "/icons/app-icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
