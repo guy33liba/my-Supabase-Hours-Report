@@ -101,8 +101,22 @@ def send_event(config, event):
     acs = event.get("AccessControllerEvent") or event.get("accessControllerEvent") or {}
     if event.get("eventType") != "AccessControllerEvent" or not isinstance(acs, dict):
         return
-    employee_no = str(acs.get("employeeNoString") or acs.get("employeeNo") or "").strip()
+    employee_no_string = str(acs.get("employeeNoString") or "").strip()
+    employee_no_legacy = str(acs.get("employeeNo") or "").strip()
+    employee_no = employee_no_string or employee_no_legacy
     status = str(acs.get("attendanceStatus") or "").strip()
+    identity_fields = {
+        key: value for key, value in acs.items()
+        if any(term in key.lower() for term in ("employee", "user", "card", "person"))
+    }
+    print("Hikvision identity diagnostic:", json.dumps({
+        "employeeNoString": employee_no_string or None,
+        "employeeNo": employee_no_legacy or None,
+        "employeeNoSource": "employeeNoString" if employee_no_string else "employeeNo",
+        "attendanceStatus": status or None,
+        "eventTime": event.get("dateTime") or acs.get("time"),
+        "identityFields": identity_fields
+    }, ensure_ascii=False))
     if not employee_no:
         print("Access event received without employee number; skipped.")
         return
