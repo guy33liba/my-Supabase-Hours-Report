@@ -66,7 +66,7 @@ function switchView(view) {
   if (!allowedViews.includes(view)) view = "dashboard";
   state.currentView = view;
   $$(".view").forEach((section) => section.classList.toggle("active", section.id === `view-${view}`));
-  $$$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
+  $$$$(".nav-link").forEach((button) => button.classList.toggle("active", button.dataset.view === view));
   const titles = { dashboard: state.profile?.role === "manager" ? "סקירה כללית" : "הדיווח שלי", attendance: "דיווחי שעות", employees: "עובדים", reports: "דוחות", "device-logs": "יומן כניסות Hikvision", leave: "חופשות ומחלות", profile: "הפרופיל שלי" };
   $("#page-title").textContent = titles[view] || titles.dashboard;
   if (view === "attendance") {
