@@ -555,3 +555,10 @@ html[data-theme="dark"] .toast { border-color: #52658a; background: #243653; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { scroll-behavior: auto; animation-duration: .01ms; animation-iteration-count: 1; transition-duration: .01ms; }
 }
+
+/* Visibility utility must override component display rules. */
+.hidden,
+.auth-wrap.hidden,
+.auth-card form.hidden {
+  display: none;
+}
