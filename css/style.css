@@ -3,8 +3,8 @@
   font-family: "Heebo", sans-serif;
   font-synthesis: none;
   text-rendering: optimizeLegibility;
-  --page: #f1f4fa;
-  --page-glow: #e9eaff;
+  --page: #f4f6fb;
+  --page-glow: #eff0ff;
   --surface: #ffffff;
   --surface-soft: #f7f9fd;
   --surface-raised: #ffffff;
@@ -32,8 +32,8 @@ body {
   margin: 0;
   color: var(--ink);
   background:
-    radial-gradient(ellipse at 82% 0%, rgba(82, 104, 232, .09), transparent 30rem),
-    radial-gradient(ellipse at 5% 70%, rgba(18, 169, 154, .055), transparent 26rem),
+    radial-gradient(ellipse at 82% 0%, rgba(82, 104, 232, .075), transparent 30rem),
+    radial-gradient(ellipse at 5% 70%, rgba(18, 169, 154, .045), transparent 26rem),
     var(--page);
   font-size: 15px;
   line-height: 1.55;
