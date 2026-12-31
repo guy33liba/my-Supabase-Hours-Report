@@ -1533,3 +1533,42 @@ html[data-theme="dark"] .latest-item strong { color: #fff; }
     justify-self: center;
   }
 }
+
+
+/* Accessible table contrast: keep data readable in the light theme */
+html[data-theme="light"] .table-wrap {
+  background: #ffffff;
+  border-color: #d8e0ee;
+}
+html[data-theme="light"] .table-wrap th {
+  color: #ffffff;
+  background: #354f78;
+}
+html[data-theme="light"] .table-wrap tbody tr {
+  color: #24334d;
+  background: #ffffff;
+}
+html[data-theme="light"] .table-wrap tbody tr:nth-child(even) {
+  background: #f0f3fa;
+}
+html[data-theme="light"] .table-wrap tbody tr:hover {
+  background: #e8edff;
+}
+html[data-theme="light"] .table-wrap tbody tr td,
+html[data-theme="light"] .table-wrap tbody tr:hover td {
+  color: #24334d;
+}
+html[data-theme="light"] .role-pill {
+  color: #126b4c;
+  border-color: #b9e3d0;
+  background: #e8f7ef;
+}
+html[data-theme="light"] .role-pill.manager {
+  color: #4338a8;
+  border-color: #d1ccff;
+  background: #eeecff;
+}
+html[data-theme="light"] .employee-avatar {
+  color: #354fba;
+  background: #e9edff;
+}
