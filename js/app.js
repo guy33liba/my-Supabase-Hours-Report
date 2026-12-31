@@ -666,7 +666,7 @@ async function loadDeviceLogs() {
         <td><span class="device-log-result ${resultClass}">${escapeHtml(resultLabels[result] || item.result || "לא ידוע")}</span></td>
         <td title="התקבל במערכת: ${escapeHtml(receivedDate)}">#${escapeHtml(item.event_id || item.id)}</td>
       </tr>`;
-    }).join("") || '<tr><td colspan="7" class="empty-state">לא התקבלו אירועי כניסה מהאינטרקום היום.</td></tr>';
+    }).join("") || '<tr><td colspan="7" class="empty-state">לא התקבלו אירועי כניסה מהאינטרקום.</td></tr>';
     status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים 100 האירועים האחרונים מכל התאריכים`;
   } catch (error) {
     body.innerHTML = '<tr><td colspan="7" class="empty-state">לא ניתן לטעון את יומן הכניסות.</td></tr>';
