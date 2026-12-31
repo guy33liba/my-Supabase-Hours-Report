@@ -1642,3 +1642,56 @@ html[data-theme="dark"] tbody tr:nth-child(even) {
 html[data-theme="dark"] tbody tr:hover {
   background: linear-gradient(100deg, #304477 0%, #443b78 58%, #17636a 100%);
 }
+
+
+/* High-visibility Linear gradients — final surface palette */
+html[data-theme="light"] .panel,
+html[data-theme="light"] .stat-card,
+html[data-theme="light"] .latest-item,
+html[data-theme="light"] .auth-card {
+  background: linear-gradient(120deg, #ffffff 0%, #e8eaff 48%, #d9f7f2 100%);
+  border-color: #c3c9f5;
+}
+html[data-theme="light"] .clock-panel {
+  background: linear-gradient(115deg, #dce6ff 0%, #e9ddff 48%, #c9f5ed 100%);
+  border: 1px solid #aebcf0;
+  box-shadow: 0 18px 42px rgba(83, 91, 190, .16);
+}
+html[data-theme="light"] .stat-card:nth-child(1) {
+  background: linear-gradient(130deg, #e0eaff 0%, #dce5ff 52%, #d8f5f4 100%);
+}
+html[data-theme="light"] .stat-card:nth-child(2) {
+  background: linear-gradient(130deg, #eee3ff 0%, #e5e2ff 55%, #dcecff 100%);
+}
+html[data-theme="light"] .stat-card:nth-child(3) {
+  background: linear-gradient(130deg, #d9f7f0 0%, #ddf4f7 55%, #e5eaff 100%);
+}
+html[data-theme="light"] .stat-card:nth-child(4) {
+  background: linear-gradient(130deg, #ffeadf 0%, #f9e5f1 55%, #e9e5ff 100%);
+}
+html[data-theme="light"] .weekly-panel {
+  background: linear-gradient(125deg, #e5eaff 0%, #eee6ff 52%, #d9f7f1 100%);
+}
+html[data-theme="light"] .weekly-bar-track {
+  background: repeating-linear-gradient(to top, transparent 0, transparent 30px, rgba(48,70,120,.12) 31px), linear-gradient(180deg, #dce7ff, #c8d9f6);
+  border-color: #aebfe2;
+}
+html[data-theme="light"] .weekly-bar {
+  background: linear-gradient(180deg, #a28bff 0%, #655bfa 52%, #22bfae 100%);
+  box-shadow: 0 0 18px rgba(99,91,255,.28);
+}
+html[data-theme="light"] .weekly-day:nth-child(2n) .weekly-bar {
+  background: linear-gradient(180deg, #61dfd0 0%, #269edb 55%, #5364e8 100%);
+}
+html[data-theme="light"] .passkey-panel {
+  background: linear-gradient(110deg, #e4eaff 0%, #e9e3ff 52%, #d9f7f1 100%);
+}
+html[data-theme="light"] .table-wrap tbody tr:nth-child(odd) {
+  background: linear-gradient(100deg, #ffffff 0%, #f0f1ff 55%, #e7faf7 100%);
+}
+html[data-theme="light"] .table-wrap tbody tr:nth-child(even) {
+  background: linear-gradient(100deg, #e5eaff 0%, #eee9ff 55%, #dcf5f1 100%);
+}
+html[data-theme="light"] .table-wrap tbody tr:hover {
+  background: linear-gradient(100deg, #cfd9ff 0%, #e1d7ff 52%, #c6f1e9 100%);
+}
