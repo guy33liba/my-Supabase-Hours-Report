@@ -11,7 +11,7 @@ const formatDate = (value) => value ? new Date(value + "T12:00:00").toLocaleDate
 const formatTime = (value) => value ? new Date(value).toLocaleTimeString("he-IL", { hour: "2-digit", minute: "2-digit" }) : "—";
 const escapeHtml = (value = "") => String(value).replace(/[&<>"']/g, (char) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[char]);
 const hoursBetween = (start, end) => Math.max(0, (new Date(end || Date.now()) - new Date(start)) / 3600000);
-const durationText = (hours) => `${Math.floor(hours)}:${String(Math.round((hours % 1) * 60)).padStart(2, "0")}`;
+const durationText = (hours) => { const totalMinutes = Math.max(0, Math.round(Number(hours || 0) * 60)); return `${Math.floor(totalMinutes / 60)}:${String(totalMinutes % 60).padStart(2, "0")}`; };
 const breakDuration = (breaks = []) => breaks.reduce((sum, item) => sum + (item.end ? hoursBetween(item.start, item.end) : 0), 0);
 const netHours = (row) => { const totalBreaks = (row.breaks || []).reduce((sum, item) => { const end = item.end || (row.on_break && !row.clock_out ? new Date().toISOString() : null); return sum + (end ? hoursBetween(item.start, end) : 0); }, 0); return Math.max(0, hoursBetween(row.clock_in, row.clock_out) - totalBreaks); };
 const notify = (message) => {
@@ -231,6 +231,11 @@ function filterAttendanceByDateRange(rows) {
   });
 }
 function renderAttendance() {
+  const monthKey = monthValue();
+  const monthRows = state.attendance.filter((row) => row.clock_in?.slice(0, 7) === monthKey);
+  const monthTotal = monthRows.reduce((total, row) => total + netHours(row), 0);
+  $("#attendance-month-total").textContent = durationText(monthTotal);
+  $("#attendance-month-days").textContent = `${new Set(monthRows.map((row) => row.clock_in.slice(0, 10))).size} ימי עבודה החודש`;
   renderRows("#attendance-rows", filterAttendanceByDateRange(state.attendance));
 }
 
