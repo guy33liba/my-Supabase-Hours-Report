@@ -1810,3 +1810,43 @@ html[data-theme="light"] .nav-link.active,
   border-color: #a9b8ff;
   background: linear-gradient(105deg, #5142d6 0%, #087f88 100%);
 }
+
+
+/* Balanced mid-tone backgrounds — softer than navy, stronger than pale white */
+body {
+  background: linear-gradient(135deg, #d4def0 0%, #cbd8ed 42%, #c5e2df 100%);
+  background-attachment: fixed;
+}
+.main-content {
+  background: linear-gradient(135deg, rgba(226,234,247,.78) 0%, rgba(220,226,247,.78) 52%, rgba(207,235,229,.78) 100%);
+}
+.panel,
+.stat-card,
+.latest-item,
+.auth-card {
+  background: linear-gradient(125deg, #f4f6fb 0%, #e8edf8 52%, #dcefe9 100%);
+  border-color: #a8b8d0;
+  box-shadow: 0 12px 28px rgba(31,48,78,.15);
+}
+.clock-panel {
+  background: linear-gradient(115deg, #b9cbed 0%, #c9c4ed 48%, #a9ddd4 100%);
+  border-color: #829ac4;
+  box-shadow: 0 16px 34px rgba(31,48,78,.18);
+}
+.weekly-panel,
+.passkey-panel {
+  background: linear-gradient(120deg, #e4e9f5 0%, #dddff3 52%, #d1e9e3 100%);
+}
+.table-wrap {
+  background: linear-gradient(120deg, #f5f7fb 0%, #e7edf8 55%, #dceee9 100%);
+  border-color: #a8b8d0;
+}
+.table-wrap tbody tr:nth-child(odd) {
+  background: linear-gradient(100deg, #f8f9fc 0%, #edf1f8 55%, #e4f1ed 100%);
+}
+.table-wrap tbody tr:nth-child(even) {
+  background: linear-gradient(100deg, #e1e8f5 0%, #dfe3f3 55%, #d6ebe5 100%);
+}
+.table-wrap tbody tr:hover {
+  background: linear-gradient(100deg, #c8d7ef 0%, #d1ccef 55%, #bfe5dc 100%);
+}
