@@ -231,12 +231,17 @@ function filterAttendanceByDateRange(rows) {
   });
 }
 function renderAttendance() {
-  const monthKey = monthValue();
-  const monthRows = state.attendance.filter((row) => row.clock_in?.slice(0, 7) === monthKey);
-  const monthTotal = monthRows.reduce((total, row) => total + netHours(row), 0);
-  $("#attendance-month-total").textContent = durationText(monthTotal);
-  $("#attendance-month-days").textContent = `${new Set(monthRows.map((row) => row.clock_in.slice(0, 10))).size} ימי עבודה החודש`;
-  renderRows("#attendance-rows", filterAttendanceByDateRange(state.attendance));
+  const { from, to } = getAttendanceDateRange();
+  const selectedRows = filterAttendanceByDateRange(state.attendance);
+  const total = selectedRows.reduce((sum, row) => sum + netHours(row), 0);
+  const days = new Set(selectedRows.map((row) => row.clock_in?.slice(0, 10)).filter(Boolean)).size;
+  const isCustomRange = Boolean(from || to);
+  $("#attendance-month-title").textContent = isCustomRange ? "סך שעות בתקופה שנבחרה" : "סך שעות החודש";
+  $("#attendance-month-days").textContent = isCustomRange
+    ? `${days} ימי עבודה בתקופה`
+    : `${days} ימי עבודה החודש`;
+  $("#attendance-month-total").textContent = durationText(total);
+  renderRows("#attendance-rows", selectedRows);
 }
 
 async function loadManualAttendanceEmployees() {
