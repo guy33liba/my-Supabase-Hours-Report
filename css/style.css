@@ -1868,3 +1868,30 @@ body {
   background: linear-gradient(110deg, #d9f2e8 0%, #c5e8df 100%);
   border: 1px solid #82bca9;
 }
+
+
+/* Contrast correction: make the attendance clock distinct and readable */
+.clock-panel {
+  color: #ffffff;
+  background: linear-gradient(118deg, #526fa8 0%, #625a9d 52%, #267f7b 100%);
+  border: 2px solid #344d7d;
+  box-shadow: 0 16px 34px rgba(20, 35, 65, .24);
+}
+.clock-panel .panel-heading {
+  border-bottom: 1px solid rgba(255, 255, 255, .34);
+}
+.clock-panel .panel-heading h3,
+.clock-panel .panel-heading p,
+.clock-panel .clock-display,
+.clock-panel .clock-date {
+  color: #ffffff;
+}
+.clock-panel .panel-heading p,
+.clock-panel .clock-date {
+  opacity: .94;
+}
+.clock-panel .live-pill {
+  color: #123d35;
+  background: linear-gradient(110deg, #d8fff0 0%, #a8efdb 100%);
+  border: 1px solid #75d4b9;
+}
