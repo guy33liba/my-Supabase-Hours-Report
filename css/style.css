@@ -1850,3 +1850,21 @@ body {
 .table-wrap tbody tr:hover {
   background: linear-gradient(100deg, #c8d7ef 0%, #d1ccef 55%, #bfe5dc 100%);
 }
+
+
+/* Remove oversized decorative rings that compete with clock content */
+.clock-panel::before {
+  display: none;
+}
+.clock-panel {
+  background: linear-gradient(120deg, #dce8f8 0%, #d9def3 52%, #d5ebe6 100%);
+}
+.clock-panel .panel-heading {
+  border-bottom-color: #aab8cf;
+}
+.clock-panel .status-badge,
+.clock-panel .status-pill {
+  color: #244b43;
+  background: linear-gradient(110deg, #d9f2e8 0%, #c5e8df 100%);
+  border: 1px solid #82bca9;
+}
