@@ -958,6 +958,7 @@ async function exportMyAttendance() {
     const vacationUsed = (usage || []).reduce((sum, item) => sum + Number(item.vacation_days || 0), 0);
     const sickUsed = (usage || []).reduce((sum, item) => sum + Number(item.sick_days || 0), 0);
     const workbook = XLSX.utils.book_new();
+    workbook.Workbook = { ...(workbook.Workbook || {}), Views: [{ RTL: true }] };
     const addSheet = (name, rows, widths) => {
       const sheet = XLSX.utils.aoa_to_sheet(rows);
       sheet["!cols"] = widths.map((wch) => ({ wch }));
