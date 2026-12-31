@@ -306,6 +306,19 @@ textarea { min-height: 74px; resize: vertical; }
   gap: 14px;
   margin-top: 18px;
 }
+#leave-usage-form {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 18px 20px;
+  padding-top: 8px;
+}
+#leave-usage-form label:first-child {
+  grid-column: 1 / -1;
+}
+#leave-usage-form > button {
+  justify-self: end;
+  min-width: 170px;
+  min-height: 46px;
+}
 .manual-attendance-form label, .employee-form label, .leave-form label, .auth-card label {
   display: grid;
   min-width: 0;
