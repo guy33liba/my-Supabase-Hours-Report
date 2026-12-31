@@ -110,19 +110,29 @@ function renderShiftControls() {
 }
 function removeContainedDuplicateShifts(rows) {
   const records = [...(rows || [])];
-  return records.filter((row, index) => {
+  const now = Date.now();
+  const getInterval = (row) => {
     const start = new Date(row.clock_in).getTime();
-    const end = row.clock_out ? new Date(row.clock_out).getTime() : Number.POSITIVE_INFINITY;
-    const day = row.clock_in?.slice(0, 10);
-    if (!Number.isFinite(start) || !day) return true;
+    const end = row.clock_out ? new Date(row.clock_out).getTime() : now;
+    return { start, end, duration: Math.max(0, end - start), day: row.clock_in?.slice(0, 10) };
+  };
+
+  return records.filter((row, index) => {
+    const current = getInterval(row);
+    if (!Number.isFinite(current.start) || !current.day) return true;
+
     return !records.some((other, otherIndex) => {
-      if (index === otherIndex || other.clock_in?.slice(0, 10) !== day) return false;
-      const otherStart = new Date(other.clock_in).getTime();
-      const otherEnd = other.clock_out ? new Date(other.clock_out).getTime() : Number.POSITIVE_INFINITY;
-      if (!Number.isFinite(otherStart)) return false;
-      const contains = otherStart <= start && otherEnd >= end;
-      const strictlyLarger = otherStart < start || otherEnd > end;
-      return contains && strictlyLarger;
+      if (index === otherIndex) return false;
+      const candidate = getInterval(other);
+      if (candidate.day !== current.day || !Number.isFinite(candidate.start)) return false;
+
+      const overlaps = current.start < candidate.end && candidate.start < current.end;
+      if (!overlaps) return false;
+
+      // Keep the more complete record when two records overlap on the same day.
+      if (candidate.duration !== current.duration) return candidate.duration > current.duration;
+      if (Boolean(other.clock_out) !== Boolean(row.clock_out)) return Boolean(other.clock_out);
+      return otherIndex < index;
     });
   });
 }
