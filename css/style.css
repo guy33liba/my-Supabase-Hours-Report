@@ -1990,3 +1990,94 @@ body {
     font-size: 2.25rem;
   }
 }
+
+
+/* Balanced dark theme: lift content surfaces without losing contrast */
+html[data-theme="dark"] body {
+  color: #17243b;
+  background: linear-gradient(135deg, #cbd7eb 0%, #c5d3e9 48%, #c4e0dc 100%);
+  background-attachment: fixed;
+}
+html[data-theme="dark"] .main-content {
+  color: #17243b;
+  background: linear-gradient(135deg, rgba(218,228,244,.78) 0%, rgba(215,222,244,.78) 52%, rgba(199,229,222,.78) 100%);
+}
+html[data-theme="dark"] .panel,
+html[data-theme="dark"] .stat-card,
+html[data-theme="dark"] .latest-item,
+html[data-theme="dark"] .auth-card,
+html[data-theme="dark"] .table-wrap {
+  color: #17243b;
+  background: linear-gradient(125deg, #f1f4fb 0%, #e5eafa 54%, #d9eee9 100%);
+  border-color: #9eafc9;
+  box-shadow: 0 12px 28px rgba(31,48,78,.14);
+}
+html[data-theme="dark"] .panel-heading h3,
+html[data-theme="dark"] .stat-card strong,
+html[data-theme="dark"] .welcome-row h2,
+html[data-theme="dark"] .section-toolbar h2,
+html[data-theme="dark"] h1,
+html[data-theme="dark"] .latest-item strong {
+  color: #17243b;
+}
+html[data-theme="dark"] .panel-heading p,
+html[data-theme="dark"] .welcome-row p,
+html[data-theme="dark"] .section-toolbar p,
+html[data-theme="dark"] .eyebrow,
+html[data-theme="dark"] .stat-card small,
+html[data-theme="dark"] .latest-item span,
+html[data-theme="dark"] .leave-disclaimer {
+  color: #43536d;
+}
+html[data-theme="dark"] .table-wrap th {
+  color: #fff;
+  background: linear-gradient(100deg, #263f68 0%, #3b5884 58%, #24636a 100%);
+}
+html[data-theme="dark"] .table-wrap tbody tr,
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(odd) {
+  color: #1c2b44;
+  background: linear-gradient(100deg, #fbfcff 0%, #eff2fb 58%, #e7f5f1 100%);
+}
+html[data-theme="dark"] .table-wrap tbody tr:nth-child(even) {
+  background: linear-gradient(100deg, #e5ebf8 0%, #e5e8f7 58%, #dcefeb 100%);
+}
+html[data-theme="dark"] .table-wrap td { color: #1c2b44; }
+html[data-theme="dark"] input,
+html[data-theme="dark"] select,
+html[data-theme="dark"] textarea {
+  color: #17243b;
+  border-color: #9eafc9;
+  background: linear-gradient(120deg, #fff 0%, #f0f3fc 100%);
+}
+html[data-theme="dark"] input::placeholder,
+html[data-theme="dark"] textarea::placeholder { color: #596a84; }
+html[data-theme="dark"] .secondary-button,
+html[data-theme="dark"] .icon-button,
+html[data-theme="dark"] .text-button {
+  color: #243653;
+  border-color: #a8b6cc;
+  background: linear-gradient(120deg, #fff 0%, #eaf0fb 100%);
+}
+html[data-theme="dark"] .clock-panel {
+  color: #17243b;
+  background: linear-gradient(115deg, #d8e5fb 0%, #dedcf5 52%, #c9e9e2 100%);
+  border-color: #879fc7;
+}
+html[data-theme="dark"] .clock-panel .panel-heading h3,
+html[data-theme="dark"] .clock-panel .panel-heading p,
+html[data-theme="dark"] .clock-panel .clock-display,
+html[data-theme="dark"] .clock-panel .clock-date {
+  color: #1b3155;
+}
+html[data-theme="dark"] .attendance-month-summary,
+html[data-theme="dark"] #view-attendance .attendance-month-summary {
+  color: #17243b;
+  background: linear-gradient(115deg, #dce7fa 0%, #dedcf5 52%, #c9e9e2 100%);
+  border-color: #9badd0;
+}
+html[data-theme="dark"] #view-attendance .attendance-month-copy span,
+html[data-theme="dark"] #view-attendance .attendance-month-copy small,
+html[data-theme="dark"] #view-attendance #attendance-month-total {
+  color: #172b4d;
+  text-shadow: none;
+}
