@@ -631,12 +631,9 @@ async function loadDeviceLogs() {
   body.innerHTML = '<tr><td colspan="7" class="empty-state">טוען אירועים...</td></tr>';
   status.textContent = "מתעדכן...";
   try {
-    const dayBounds = getZonedDayBounds();
     const { data, error } = await supabase
       .from("access_device_events")
       .select("id, device_id, event_id, employee_no, employee_id, attendance_status, event_time, result, details, received_at")
-      .gte("event_time", dayBounds.start)
-      .lt("event_time", dayBounds.end)
       .order("event_time", { ascending: false })
       .limit(100);
     if (error) throw error;
@@ -670,7 +667,7 @@ async function loadDeviceLogs() {
         <td title="התקבל במערכת: ${escapeHtml(receivedDate)}">#${escapeHtml(item.event_id || item.id)}</td>
       </tr>`;
     }).join("") || '<tr><td colspan="7" class="empty-state">לא התקבלו אירועי כניסה מהאינטרקום היום.</td></tr>';
-    status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים אירועי היום בלבד (עד 100)`;
+    status.textContent = `עודכן: ${new Date().toLocaleTimeString("he-IL")} · מוצגים 100 האירועים האחרונים מכל התאריכים`;
   } catch (error) {
     body.innerHTML = '<tr><td colspan="7" class="empty-state">לא ניתן לטעון את יומן הכניסות.</td></tr>';
     status.textContent = error.message || "שגיאה בטעינת היומן";
