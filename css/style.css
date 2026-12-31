@@ -1937,3 +1937,43 @@ body {
   .attendance-month-summary { padding: 18px; }
   .attendance-month-copy span { font-size: .95rem; }
 }
+
+
+/* Period total: explicit high-contrast display */
+#view-attendance .attendance-month-summary {
+  display: flex;
+  min-height: 112px;
+  align-items: center;
+  justify-content: space-between;
+  gap: 24px;
+  padding: 24px 30px;
+  color: #ffffff;
+  background: linear-gradient(115deg, #172b4d 0%, #31558a 54%, #087d78 100%);
+  border: 1px solid #203f69;
+  border-radius: 20px;
+  box-shadow: 0 14px 30px rgba(18, 39, 72, .22);
+}
+#view-attendance .attendance-month-copy span,
+#view-attendance .attendance-month-copy small {
+  color: #ffffff;
+}
+#view-attendance #attendance-month-total {
+  display: block;
+  flex: 0 0 auto;
+  color: #ffffff;
+  font-size: clamp(2.4rem, 5vw, 3.4rem);
+  line-height: 1.15;
+  font-weight: 850;
+  letter-spacing: -.04em;
+  text-shadow: 0 2px 8px rgba(0, 0, 0, .2);
+}
+@media (max-width: 600px) {
+  #view-attendance .attendance-month-summary {
+    min-height: 100px;
+    padding: 18px;
+    gap: 12px;
+  }
+  #view-attendance #attendance-month-total {
+    font-size: 2.25rem;
+  }
+}
