@@ -963,11 +963,22 @@ async function exportMyAttendance() {
       sheet["!cols"] = widths.map((wch) => ({ wch }));
       XLSX.utils.book_append_sheet(workbook, sheet, name);
     };
+    const totalPeriodHours = attendanceRecords.reduce((sum, row) => sum + netHours(row), 0);
+    const totalPeriodDays = new Set(attendanceRecords.map((row) => row.clock_in?.slice(0, 10)).filter(Boolean)).size;
     const attendanceRows = [
       ["תאריך", "שעת כניסה", "שעת יציאה", "משך הפסקות", "סה״כ שעות", "הערות"],
-      ...attendanceRecords.map((row) => [formatDate(row.clock_in.slice(0, 10)), formatTime(row.clock_in), formatTime(row.clock_out), durationText(breakDuration(row.breaks)), durationText(netHours(row)), row.notes || ""])
+      ...attendanceRecords.map((row) => [formatDate(row.clock_in.slice(0, 10)), formatTime(row.clock_in), formatTime(row.clock_out), durationText(breakDuration(row.breaks)), durationText(netHours(row)), row.notes || ""]),
+      [],
+      ["", "", "", "סה״כ לתקופה:", durationText(totalPeriodHours), `${totalPeriodDays} ימי עבודה`]
     ];
-    addSheet("דיווחי שעות", attendanceRows, [18, 14, 14, 16, 16, 36]);
+    addSheet("דיווחי שעות", attendanceRows, [18, 14, 14, 16, 18, 36]);
+    addSheet("סיכום שעות", [
+      ["סיכום שעות לתקופה"],
+      ["מתאריך", from || "ללא הגבלה"],
+      ["עד תאריך", to || "ללא הגבלה"],
+      ["ימי עבודה", totalPeriodDays],
+      ["סה״כ שעות עבודה", durationText(totalPeriodHours)]
+    ], [26, 24]);
     addSheet("חופשה ומחלה", [
       ["סיכום חודשי בטווח", "ימי חופשה שנוצלו", "ימי מחלה שנוצלו", "מכסת חופשה", "מכסת מחלה"],
       [`${from || "ללא הגבלה"} עד ${to || "ללא הגבלה"}`, vacationUsed, sickUsed, Number(balance?.vacation_days || 0), Number(balance?.sick_days || 0)],
